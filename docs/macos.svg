@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="510" height="100" viewBox="0 0 510 100" font-family="Arial, Helvetica, sans-serif">
+  <title>Скачать VPN Meter для macOS</title>
+  <rect x="1" y="1" width="508" height="98" rx="19" fill="#122035" stroke="#5aebc9" stroke-width="2"/>
+  <g fill="#5aebc9"><path fill="none" stroke="#5aebc9" stroke-width="4" d="M28 64V34q0-4 4-4h34q4 0 4 4v30M20 66h58l-5 6H25z" stroke-linejoin="round"/></g>
+  <text x="99" y="46" font-weight="700" font-size="27" fill="white">Скачать для macOS</text>
+  <text x="100" y="73" font-size="16" fill="#5aebc9">macOS 26+   ·   Apple Silicon   ·   ZIP</text>
+  <path d="M465 34v27m-12-11 12 12 12-12m-25 20h26" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="4" stroke="#5aebc9"/>
+</svg>

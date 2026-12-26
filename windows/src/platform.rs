@@ -246,7 +246,7 @@ pub fn launch() {
         .with_skip_taskbar(true)
         .with_always_on_top(true)
         .with_inner_size(LogicalSize::new(434., 696.))
-        .with_visible(false)
+        .with_visible(smoke)
         .build(&events)
         .unwrap();
     let tray = TrayIconBuilder::new()
@@ -272,12 +272,33 @@ pub fn launch() {
     let send = emit.clone();
     let mut context = WebContext::new(Some(dir.join("webview")));
     let view = match WebViewBuilder::new_with_web_context(&mut context)
-        .with_html(html())
+        // Use a single local origin so startup never depends on NavigateToString's
+        // transient data: URL or its document size limit. No HTTP listener is used.
+        .with_custom_protocol("vpnmeter".into(), |_, req| {
+            if req.uri().path() != "/index.html" {
+                return wry::http::Response::builder()
+                    .status(404)
+                    .body(std::borrow::Cow::Borrowed(&[] as &[u8]))
+                    .unwrap();
+            }
+            wry::http::Response::builder()
+                .header("Content-Type", "text/html; charset=utf-8")
+                .header("Cache-Control", "no-store")
+                .body(std::borrow::Cow::Owned(html().into_bytes()))
+                .unwrap()
+        })
+        .with_url("vpnmeter://localhost/index.html")
         .with_devtools(false)
         .with_default_context_menus(false)
-        .with_navigation_handler(|url| url == "about:blank")
+        .with_navigation_handler(|url| {
+            url == "http://vpnmeter.localhost/index.html"
+                || url == "https://vpnmeter.localhost/index.html"
+        })
         .with_new_window_req_handler(|_, _| wry::NewWindowResponse::Deny)
         .with_ipc_handler(move |req| {
+            if req.uri().host() != Some("vpnmeter.localhost") {
+                return;
+            }
             if let Ok(v) = serde_json::from_str::<Value>(req.body()) {
                 send(json!({"request":v}))
             }
@@ -290,6 +311,12 @@ pub fn launch() {
             return;
         }
     };
+    if smoke {
+        thread::spawn(|| {
+            thread::sleep(Duration::from_secs(40));
+            std::process::exit(4);
+        });
+    }
     let net = Network::new();
     let mut active: Option<Stop> = None;
     let mut checking = false;

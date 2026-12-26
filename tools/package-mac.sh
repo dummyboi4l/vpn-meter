@@ -11,6 +11,7 @@ stage=$(mktemp -d "$METER_BUILD_DIR/Package.XXXXXX")
 app="$stage/VPN Meter.app"
 ditto --norsrc --noextattr "$METER_BUILD_DIR/Derived/Build/Products/Release/VPN Meter.app" "$app"
 mv "$app/Contents/PlugIns" "$stage/Unbundled"
+strip -S -x "$app/Contents/MacOS/VPNMeter"
 codesign --force --sign - --timestamp=none "$app"
 codesign --verify --deep --strict "$app"
 ditto -c -k --norsrc --noextattr --keepParent "$app" "$destination/VPN-Meter-macOS-arm64.zip"
