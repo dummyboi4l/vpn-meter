@@ -1,0 +1,68 @@
+name: VPNMeter
+options:
+  deploymentTarget:
+    macOS: "26.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    ONLY_ACTIVE_ARCH: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    GENERATE_INFOPLIST_FILE: NO
+    CODE_SIGNING_ALLOWED: NO
+    SWIFT_EMIT_LOC_STRINGS: NO
+    SWIFT_STRICT_CONCURRENCY: minimal
+    ENABLE_HARDENED_RUNTIME: YES
+    INFOPLIST_EXPAND_BUILD_SETTINGS: YES
+    MARKETING_VERSION: '2.1.1'
+    CURRENT_PROJECT_VERSION: '11'
+targets:
+  VPNMeter:
+    type: application
+    platform: macOS
+    sources:
+      - Engine.swift
+      - Insights.swift
+      - Monitoring.swift
+      - Reliability.swift
+      - Tabs.swift
+      - Meter.swift
+      - Panel.swift
+      - Desktop.swift
+      - Shared.swift
+      - Sparkline.swift
+      - Meter.icns
+      - Blanc.png
+      - Amnezia.png
+      - WARP.png
+    settings:
+      base:
+        PRODUCT_NAME: VPN Meter
+        EXECUTABLE_NAME: VPNMeter
+        PRODUCT_BUNDLE_IDENTIFIER: local.soniq.VPNMeter
+        INFOPLIST_FILE: Info.plist
+    dependencies:
+      - target: MeterWidget
+        embed: true
+  MeterWidget:
+    type: app-extension
+    platform: macOS
+    sources:
+      - Widget/Widget.swift
+      - Shared.swift
+      - Sparkline.swift
+      - Blanc.png
+      - Amnezia.png
+      - WARP.png
+    settings:
+      base:
+        PRODUCT_NAME: MeterWidget
+        PRODUCT_BUNDLE_IDENTIFIER: local.soniq.VPNMeter.Widget
+        INFOPLIST_FILE: Widget/Info.plist
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: WIDGET
+schemes:
+  VPNMeter:
+    build:
+      targets:
+        VPNMeter: all
