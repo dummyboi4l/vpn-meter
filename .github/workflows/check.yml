@@ -1,0 +1,39 @@
+name: VPN Meter
+on:
+  push:
+    paths: ['windows/**', 'macos/**', 'updates/**', 'tools/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked
+      - run: cargo build --locked --release
+      - name: Verify WebView2 startup and interface
+        shell: pwsh
+        run: |
+          $process = Start-Process -FilePath target/release/vpn-meter.exe -ArgumentList '--smoke-test' -PassThru
+          if (!$process.WaitForExit(60000)) { $process.Kill(); throw "No response from WebView2" }
+          if ($process.ExitCode -ne 0) { throw "Tray application startup failed" }
+          Copy-Item target/release/vpn-meter.exe VPN-Meter-Windows-x64.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-x64
+          path: windows/VPN-Meter-Windows-x64.exe
+          if-no-files-found: error
+  macos:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew list xcodegen || brew install xcodegen
+      - run: macos/test.sh
+      - run: macos/build.sh
