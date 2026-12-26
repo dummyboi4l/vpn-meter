@@ -18,7 +18,7 @@ const SERVERS: [&str; 3] = [
     "https://ams.speedtest.clouvider.net/backend/",
 ];
 pub const NAMES: [&str; 3] = ["Cloudflare", "LibreSpeed · FRA", "LibreSpeed · AMS"];
-pub const VPN: [&str; 4] = ["BlancVPN", "Amnezia", "AmneziaWG", "WARP"];
+pub const VPN: [&str; 6] = ["Happ", "INCY", "BlancVPN", "Amnezia", "AmneziaWG", "WARP"];
 pub const DIRECT: &str = "Без VPN";
 pub const UNKNOWN: &str = "Не определён";
 pub type Emit = Arc<dyn Fn(Value) + Send + Sync>;
@@ -31,12 +31,14 @@ pub struct Exit {
     pub node: String,
     pub client: String,
     pub warp: bool,
+    pub zapret: bool,
 }
 impl Exit {
     pub fn switched(&self, b: &Exit) -> bool {
         self.country != b.country
             || self.client != b.client
             || self.warp != b.warp
+            || self.zapret != b.zapret
             || (self.ip != b.ip
                 && !(self.client == "BlancVPN"
                     && !self.warp
@@ -164,21 +166,21 @@ impl Network {
                 .trim()
                 .to_string()
         };
+        let (client, zapret) = crate::platform::detect();
         let mut r = Exit {
+            zapret,
             ip: get("ip="),
             country: get("loc="),
             node: get("colo="),
             warp: matches!(get("warp=").as_str(), "on" | "plus"),
-            client: String::new(),
+            client,
         };
         if r.ip.parse::<std::net::IpAddr>().is_err() || r.country.len() != 2 || r.node.is_empty() {
             return Err("Маршрут не подтверждён".into());
         }
-        r.client = if r.warp {
-            "WARP".into()
-        } else {
-            crate::platform::detect()
-        };
+        if r.warp {
+            r.client = "WARP".into()
+        }
         Ok(r)
     }
     pub fn site(&self, host: &str) -> Value {
@@ -356,6 +358,9 @@ mod tests {
         let mut b = a.clone();
         b.ip = "::1".into();
         assert!(!a.switched(&b));
+        b.zapret = true;
+        assert!(a.switched(&b));
+        b.zapret = false;
         b.country = "DE".into();
         assert!(a.switched(&b));
         b.client = DIRECT.into();

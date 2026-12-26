@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="350" viewBox="0 0 640 350">
+  <defs>
+    <linearGradient id="paper"><stop stop-color="#e4faf7"/><stop offset=".5" stop-color="#f6f9ff"/><stop offset="1" stop-color="#e1ecff"/></linearGradient>
+    <linearGradient id="meter"><stop stop-color="#16ae9b"/><stop offset="1" stop-color="#3978ea"/></linearGradient>
+  </defs>
+  <rect width="640" height="350" fill="url(#paper)"/>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+    <text x="320" y="57" font-size="30" font-weight="700" fill="#14233d">VPN Meter</text>
+    <text x="320" y="91" font-size="18" fill="#334765">Перетащите приложение в папку «Программы»</text>
+  </g>
+  <path d="M262 187H378M357 166L378 187 357 208" fill="none" stroke="url(#meter)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M-3 325Q50 293 97 318T197 323T298 320T420 318T552 317T650 314V360H-3Z" fill="url(#meter)" opacity=".10"/>
+  <path d="M-3 323Q55 305 106 322T209 327T342 322T475 320T650 331V360H-3Z" fill="url(#meter)" opacity=".18"/>
+</svg>

@@ -243,9 +243,57 @@ final class Engine: Measuring {
         guard total > 0 else { throw Failure.invalid }
         return Double(total)/1_000_000/max(0.001,measured)
     }
+    static func desktopName(_ text: String) -> String? {
+        let tokens = text.lowercased().split { !$0.isLetter && !$0.isNumber }
+        if tokens.contains(where:{ ["happ","happdesktop","happvpn"].contains($0) }) { return "Happ" }
+        if tokens.contains(where:{ ["incy","incydesktop","incyvpn"].contains($0) }) { return "INCY" }
+        return nil
+    }
+    static func desktopTunnel(_ processes:String, path:String) -> String? {
+        guard path.contains("interface: utun") || path.contains("interface: tun") else { return nil }
+        let clients = Set(processes.split(separator:"\n").compactMap { line -> String? in
+            let parts = line.lowercased().components(separatedBy:"/").filter { $0.hasSuffix(".app") }
+            guard let app = parts.first else { return nil }
+            return desktopName(app)
+        })
+        return clients.count == 1 ? clients.first : nil
+    }
+    static func proxyPort(_ config:String) -> Int? {
+        var values = [String:String]()
+        for line in config.components(separatedBy:"\n") {
+            let fields = line.components(separatedBy:" : ")
+            if fields.count == 2 { values[fields[0].trimmingCharacters(in:.whitespaces)] = fields[1].trimmingCharacters(in:.whitespaces) }
+        }
+        for prefix in ["HTTPS","SOCKS"] where values[prefix+"Enable"] == "1" {
+            guard let host = values[prefix+"Proxy"], ["127.0.0.1","localhost","::1","[::1]"].contains(host.lowercased()),
+                  let number = Int(values[prefix+"Port"] ?? ""), (1...65535).contains(number) else { return nil }
+            return number
+        }
+        return nil
+    }
+    static func proxyName(_ listeners:String, tree:String) -> String? {
+        var parents = [String:(String,String)]()
+        for line in tree.split(separator:"\n") {
+            let parts = line.split(maxSplits:2,whereSeparator:{$0.isWhitespace})
+            if parts.count == 3 { parents[String(parts[0])] = (String(parts[1]),String(parts[2])) }
+        }
+        var matches = Set<String>()
+        for line in listeners.split(separator:"\n") {
+            var pid = String(line)
+            for _ in 0..<4 {
+                guard let (parent,path) = parents[pid] else { break }
+                let file = path.components(separatedBy:"/").last ?? ""
+                let app = path.components(separatedBy:"/").first(where:{$0.hasSuffix(".app")}) ?? ""
+                if let name = desktopName(app+" "+file) { matches.insert(name); break }
+                pid = parent
+            }
+        }
+        return matches.count == 1 ? matches.first : nil
+    }
     static func identify(warp:Bool, services:String, processes:String) -> String {
         if warp { return "WARP" }
         for line in services.lowercased().split(separator:"\n") where line.contains("(connected)") {
+            if let name = desktopName(String(line)) { return name }
             if line.contains("blancvpn") { return "BlancVPN" }
             if line.contains("org.amnezia.awg") { return "AmneziaWG" }
             if line.contains("amnezia") { return "Amnezia" }
@@ -266,17 +314,25 @@ final class Engine: Measuring {
                 p.executableURL = URL(fileURLWithPath:path)
                 p.arguments = args
                 p.standardOutput = pipe
+                p.standardError = FileHandle.nullDevice
                 guard (try? p.run()) != nil else { return "" }
                 return String(decoding:pipe.fileHandleForReading.readDataToEndOfFile(),as:UTF8.self)
             }
             if route?.warp == true { return "WARP" }
             let services = read("/usr/sbin/scutil",["--nc","list"])
+            if let port = proxyPort(read("/usr/sbin/scutil",["--proxy"])) {
+                let listeners = read("/usr/sbin/lsof",["-nP","-t","-iTCP:\(port)","-sTCP:LISTEN"])
+                let tree = read("/bin/ps",["-axo","pid=,ppid=,comm="])
+                return proxyName(listeners,tree:tree) ?? "Не определён"
+            }
             let name = identify(warp:route?.warp == true,services:services,processes:"")
             if name != "Не определён" { return name }
-            let active = identify(warp:false,services:"",processes:read("/bin/ps",["-axo","comm="]))
+            let processes = read("/bin/ps",["-axo","comm="])
+            let active = identify(warp:false,services:"",processes:processes)
             if active != "Не определён" { return active }
             // Local route lookup only. Unknown tunnels must not be marked as direct.
             let path = read("/sbin/route",["-n","get","1.1.1.1"])
+            if let client = desktopTunnel(processes,path:path) { return client }
             return direct(services:services,path:path) ? "Без VPN" : "Не определён"
         }.value
     }

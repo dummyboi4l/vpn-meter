@@ -9,10 +9,12 @@ const providers = [
     "Amnezia",
     "AmneziaWG",
     "WARP",
+    "Happ",
+    "INCY",
     "Без VPN",
     "Другой",
   ],
-  isVPN = (x) => providers.slice(0, 4).includes(x);
+  isVPN = (x) => providers.slice(0, 6).includes(x);
 const logos = { BlancVPN: "blanc", Amnezia: "amnezia", WARP: "warp" };
 logos.AmneziaWG = logos.Amnezia;
 const services = {
@@ -118,12 +120,20 @@ const place = (iso) => {
     return "Сеть";
   }
 };
+const tagged = (r) =>
+  r?.zapret
+    ? r.client === "Без VPN"
+      ? "Zapret"
+      : r.client + " + Zapret"
+    : r?.client;
 const who = () =>
   override === "Авто" ? route?.client || "Не определён" : override;
 function brand(x) {
   return (
     "--brand:linear-gradient(110deg," +
     ({
+      Happ: "#bd9cff,#835fff",
+      INCY: "#62e7ff,#347ded,#715eff",
       BlancVPN: "#64d5ff,#3677f0,#4658eb",
       WARP: "#ffca46,#fb7332,#ea5579",
       "Без VPN": "#45dcbc,#339ab9",
@@ -134,7 +144,7 @@ function brand(x) {
   );
 }
 const badge = (x) =>
-  `<span class="logo" style="${brand(x)};background-image:${logos[x] ? "var(--" + logos[x] + ")" : "var(--brand)"}">${logos[x] ? "" : x === "Без VPN" ? "⌂" : "◎"}</span>`;
+  `<span class="logo" style="${brand(x)};background-image:${logos[x] ? "var(--" + logos[x] + ")" : "var(--brand)"}">${logos[x] ? "" : x === "Happ" ? "H" : x === "INCY" ? "I" : x === "Без VPN" ? "⌂" : "◎"}</span>`;
 const btn = (id, text, cls = "", off = false) =>
   `<button data-act="${e(id)}" class="${cls}" ${off ? "disabled" : ""}>${text}</button>`;
 function pick(id, list, selected = cfg[id], off = false) {
@@ -184,6 +194,7 @@ function quality(r) {
           b.client === "Без VPN" &&
           b.mode === r.mode &&
           b.down > 0 &&
+          !!b.zapret === !!r.zapret &&
           b.source === r.source &&
           b.network === r.network &&
           Math.abs(r.date - b.date) < 86400000,
@@ -224,7 +235,7 @@ function action() {
   return `<div class="row action">${busy ? `<b>${e(stage)}</b><progress class="grow" max="1" value="${progress}"></progress>${btn("stop", "■  Стоп")}` : btn("test", "▶  Измерить " + (cfg.mode === modes[0] ? "задержку" : "скорость"), "grow") + pick("mode", modes)}</div>`;
 }
 function line(r, compact = false) {
-  return `<div class="history" style="${brand(r.client)}" title="${e([r.mode, r.source, r.trigger, r.rotated ? "Смена IP" : "", new Date(r.date).toLocaleString("ru")].filter(Boolean).join(" · "))}">${badge(r.client)}<div class="grow clip"><b>${eligible(r) ? "" : "⚠ "}${r.trigger === "Расписание" ? "◷ " : ""}${e(r.label || place(r.country))}</b>${compact ? "" : `<br><small>${e(r.client)} · ${e(r.node)} · ${time(r.date)}</small>`}</div><div class="right"><strong>${r.down == null && r.up == null ? "" : `<span class="mint">↓</span> ${num(r.down)}  <span class="blue">↑</span> ${num(r.up)} <small>МБ/с</small>`}</strong>${compact && r.down != null ? "" : `<div class="sub">${ms(r.ping)} мс  ·  джиттер ${ms(r.jitter)} мс</div>`}</div></div>`;
+  return `<div class="history" style="${brand(r.client)}" title="${e([r.mode, r.source, r.trigger, r.rotated ? "Смена IP" : "", new Date(r.date).toLocaleString("ru")].filter(Boolean).join(" · "))}">${badge(tagged(r))}<div class="grow clip"><b>${eligible(r) ? "" : "⚠ "}${r.trigger === "Расписание" ? "◷ " : ""}${e(r.label || place(r.country))}</b>${compact ? "" : `<br><small>${e(tagged(r))} · ${e(r.node)} · ${time(r.date)}</small>`}</div><div class="right"><strong>${r.down == null && r.up == null ? "" : `<span class="mint">↓</span> ${num(r.down)}  <span class="blue">↑</span> ${num(r.up)} <small>МБ/с</small>`}</strong>${compact && r.down != null ? "" : `<div class="sub">${ms(r.ping)} мс  ·  джиттер ${ms(r.jitter)} мс</div>`}</div></div>`;
 }
 const recent = () =>
   `<div class="list">${
@@ -237,6 +248,9 @@ function home() {
   const top = `<div class="row">${badge(who())}${btn("edit", `<div style="text-align:left"><h2>${e(who())} ﹀</h2><small>${route ? e([place(route.country), route.node, label].filter(Boolean).join(" · ")) : "Определение сети…"}</small></div>`, "plain grow clip", !!busy)}${btn("ip", showIP ? "Скрыть IP" : "◉  Показать IP", "pill", !route?.ip)}${btn("refresh", "↻", "icon", !!busy)}</div>`;
   return (
     top +
+    (route?.zapret
+      ? '<small class="mint" title="Обнаружен winws или winws2. Тест измеряет общий канал до сервера замера.">● Zapret работает · скорость текущего подключения</small>'
+      : "") +
     (showIP ? `<div class="ip">${e(route?.ip)}</div>` : "") +
     (edit
       ? `<div class="row">${pick("override", ["Авто", ...providers], override)}<input class="grow" id="label" maxlength="55" placeholder="Сервер" value="${e(label)}">${btn("edit", "Готово", "link")}</div>`
@@ -261,7 +275,7 @@ function historyPage() {
   let seen = new Set(),
     rank = historyRows
       .filter((r) => {
-        const k = JSON.stringify([r.country, r.label, r.client]);
+        const k = JSON.stringify([r.country, r.label, r.client, !!r.zapret]);
         if (
           !eligible(r) ||
           r.client === "Без VPN" ||
@@ -281,7 +295,11 @@ function historyPage() {
   let rows = historyRows.filter(
     (r) =>
       filter === "Все сети" ||
-      (filter === "Без VPN" ? r.client === "Без VPN" : isVPN(r.client)),
+      (filter === "Zapret"
+        ? r.zapret
+        : filter === "Без VPN"
+          ? r.client === "Без VPN" && !r.zapret
+          : isVPN(r.client)),
   );
   return (
     section(
@@ -290,14 +308,14 @@ function historyPage() {
         rank
           .map(
             (r, i) =>
-              `<div class="row"><b>${i + 1}</b>${badge(r.client)}<div class="grow clip">${e(r.client)} · ${e(r.label || place(r.country))}<br><small>${time(r.date)} · ${ms(r.ping)} мс · джиттер ${ms(r.jitter)} мс</small></div>${num(r.down)} МБ/с<b class="mint">${score(r)}</b></div>`,
+              `<div class="row"><b>${i + 1}</b>${badge(tagged(r))}<div class="grow clip">${e(tagged(r))} · ${e(r.label || place(r.country))}<br><small>${time(r.date)} · ${ms(r.ping)} мс · джиттер ${ms(r.jitter)} мс</small></div>${num(r.down)} МБ/с<b class="mint">${score(r)}</b></div>`,
           )
           .join("") +
         "<small>Последний проверенный замер каждой локации за сутки</small>",
     ) +
     row(
       "<h2>Все замеры · " + rows.length + "</h2>",
-      `<div class="row">${btn("csv", "↑ CSV", "link")}${pick("filter", ["Все сети", "Только VPN", "Без VPN"], filter)}${btn("clear", "⌫", "icon", !!busy)}</div>`,
+      `<div class="row">${btn("csv", "↑ CSV", "link")}${pick("filter", ["Все сети", "Только VPN", "Без VPN", "Zapret"], filter)}${btn("clear", "⌫", "icon", !!busy)}</div>`,
     ) +
     (confirmClear
       ? row(
@@ -471,7 +489,11 @@ function render() {
     return;
   }
   const widget = kind === "widget",
-    title = widget ? who() + " · " + place(route?.country) : "VPN Meter";
+    title = widget
+      ? tagged({ client: who(), zapret: route?.zapret }) +
+        " · " +
+        place(route?.country)
+      : "VPN Meter";
   const header = `<header><h1 class="grow clip">${e(title)}</h1><small>${last?.date && !busy ? e(last.mode) + " · " + time(last.date) : ""}</small>${btn(widget ? "panel" : "widget", widget ? "↗" : "▣", "icon")}${btn("hide", "×", "icon")}</header>`;
   root.innerHTML =
     header +
@@ -500,6 +522,7 @@ function change(r) {
   const switched =
     route &&
     (route.client !== r.client ||
+      !!r.zapret !== !!route.zapret ||
       route.country !== r.country ||
       r.warp !== route.warp ||
       (route.ip !== r.ip &&
@@ -538,6 +561,7 @@ function start(mode, trigger = "Вручную", retry = false) {
           r.mode === mode &&
           r.country === route?.country &&
           r.client === who() &&
+          !!r.zapret === !!route?.zapret &&
           now() - r.date < 300000,
       )
     )
@@ -680,6 +704,7 @@ function finish(v) {
       (r) =>
         eligible(r) &&
         r.client === last.client &&
+        !!r.zapret === !!last.zapret &&
         r.country === last.country &&
         r.mode === last.mode,
     );
@@ -832,6 +857,7 @@ function csv() {
     "Джиттер мс",
     "Запуск",
     "Сервер",
+    "Zapret",
     "Проверен",
   ];
   const quote = (x) =>
@@ -858,6 +884,7 @@ function csv() {
           r.jitter,
           r.trigger,
           r.source,
+          r.zapret ? "Да" : "Нет",
           eligible(r) ? "Да" : "Нет",
         ]),
       ]

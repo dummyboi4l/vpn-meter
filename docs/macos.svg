@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="510" height="100" viewBox="0 0 510 100" font-family="Arial, Helvetica, sans-serif">
   <title>Скачать VPN Meter для macOS</title>
   <rect x="1" y="1" width="508" height="98" rx="19" fill="#122035" stroke="#5aebc9" stroke-width="2"/>
-  <g fill="#5aebc9"><path fill="none" stroke="#5aebc9" stroke-width="4" d="M28 64V34q0-4 4-4h34q4 0 4 4v30M20 66h58l-5 6H25z" stroke-linejoin="round"/></g>
+  <g transform="translate(21 19) scale(2.55)" fill="#5aebc9"><path d="M17.05 12.54c.04 3.57 3.13 4.76 3.17 4.78-.03.09-.49 1.7-1.63 3.37-.99 1.44-2.01 2.87-3.63 2.9-1.59.03-2.11-.94-3.93-.94-1.81 0-2.39.91-3.89.97-1.57.06-2.76-1.56-3.76-3-2.04-2.95-3.6-8.32-1.51-11.95 1.04-1.81 2.9-2.96 4.92-2.99 1.54-.03 2.99 1.03 3.93 1.03.93 0 2.69-1.27 4.55-1.08.78.03 2.96.32 4.36 2.37-.12.07-2.61 1.53-2.58 4.54ZM14.08 3.69C14.91 2.69 15.47 1.3 15.31 0c-1.2.05-2.66.8-3.52 1.8-.77.89-1.45 2.3-1.26 3.59 1.34.1 2.72-.68 3.55-1.7Z"/></g>
   <text x="99" y="46" font-weight="700" font-size="27" fill="white">Скачать для macOS</text>
-  <text x="100" y="73" font-size="16" fill="#5aebc9">macOS 26+   ·   Apple Silicon   ·   ZIP</text>
+  <text x="100" y="73" font-size="16" fill="#5aebc9">macOS 26+   ·   Apple Silicon   ·   DMG</text>
   <path d="M465 34v27m-12-11 12 12 12-12m-25 20h26" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="4" stroke="#5aebc9"/>
 </svg>

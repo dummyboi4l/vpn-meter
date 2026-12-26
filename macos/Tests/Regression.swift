@@ -97,6 +97,22 @@ private final class SimulatedCloudflare: URLProtocol {
         precondition(Engine.identify(warp:true,services:"(Connected) org.amnezia.awg",processes:"") == "WARP")
         precondition(Engine.identify(warp:false,services:"(Connected) org.amnezia.awg",processes:"") == "AmneziaWG")
         print("PASS direct, tunnel, WARP, AmneziaWG")
+        let happApp = "/Applications/Happ.app/Contents/MacOS/Happ"
+        let incyApp = "/Applications/INCY.app/Contents/MacOS/incy"
+        precondition(Engine.identify(warp:false,services:"(Connected) cc.incy.network",processes:"") == "INCY")
+        precondition(Engine.identify(warp:false,services:"(Connected) Happ",processes:"") == "Happ")
+        precondition(Engine.identify(warp:false,services:"(Disconnected) Happ",processes:happApp) == "Не определён")
+        precondition(Engine.desktopName("happy coincidence") == nil)
+        precondition(Engine.desktopTunnel(happApp,path:"interface: utun1") == "Happ")
+        precondition(Engine.desktopTunnel(incyApp,path:"interface: en0") == nil)
+        precondition(Engine.desktopTunnel(incyApp+"\n"+happApp,path:"interface: utun0") == nil)
+        precondition(Engine.proxyPort(" HTTPSEnable : 1\n HTTPSProxy : localhost\n HTTPSPort : 1234") == 1234)
+        precondition(Engine.proxyPort(" HTTPSEnable : 0\n HTTPSProxy : localhost\n HTTPSPort : 1234") == nil)
+        let tree = "  42   1 "+incyApp+"\n 56 42 /tmp/xray\n 88 1 "+happApp
+        precondition(Engine.proxyName("56\n",tree:tree) == "INCY")
+        precondition(Engine.proxyName("88\n",tree:tree) == "Happ")
+        precondition(Engine.proxyName("88\n56\n",tree:tree) == nil)
+        print("PASS Happ and INCY services, tunnel, local proxy owner, idle and ambiguous clients")
         let transport = Engine(protocols:[SimulatedCloudflare.self])
         let trace = try await transport.route()
         precondition(trace == a && SimulatedCloudflare.traces == 2)
@@ -227,7 +243,7 @@ private final class SimulatedCloudflare: URLProtocol {
         let restarted = Model(watch:false,defaults:defaults)
         precondition(!restarted.autoDirect && restarted.auto)
         print("PASS home switch opt-in, manual home test and stored preferences")
-        for client in ["BlancVPN","Amnezia","AmneziaWG","WARP"] {
+        for client in ["BlancVPN","Amnezia","AmneziaWG","WARP","Happ","INCY"] {
             defaults.removePersistentDomain(forName:key)
             let service = Fixture([c,c,c])
             let switched = Model(watch:false,defaults:defaults,make:{service},detect:{_ in client})
@@ -236,7 +252,7 @@ private final class SimulatedCloudflare: URLProtocol {
             await poll(switched,background:false)
             precondition(switched.history.count == 1 && switched.result?.trigger == .change && switched.result?.client == client)
         }
-        print("PASS VPN auto-start for BlancVPN, Amnezia, AmneziaWG and WARP")
+        print("PASS VPN auto-start for BlancVPN, Amnezia, AmneziaWG, Happ, INCY and WARP")
         defaults.removePersistentDomain(forName:key)
         let during = Fixture([c,a])
         let midTest = Model(watch:false,defaults:defaults,make:{during},detect:{ route in route == c ? "BlancVPN" : "Без VPN" })

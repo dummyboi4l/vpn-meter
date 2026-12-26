@@ -15,7 +15,7 @@ enum HistoryFilter: String, CaseIterable {
     func matches(_ client: String) -> Bool {
         switch self {
         case .all: return true
-        case .vpn: return ["BlancVPN","Amnezia","AmneziaWG","WARP"].contains(client)
+        case .vpn: return ["BlancVPN","Amnezia","AmneziaWG","WARP","Happ","INCY"].contains(client)
         case .direct: return client == "Без VPN"
         }
     }
@@ -224,7 +224,7 @@ enum HistoryFilter: String, CaseIterable {
             defer { if ticket == generation { refreshing = false } }
             let r = try? await make().route()
             guard ticket == generation else { return }
-            // Skip process inspection when a background trace confirms the same network.
+            // Path changes and panel opens always refresh the client. Skip redundant polling.
             if background, !waitingForStability, let previous = route {
                 guard let r else { return }
                 if previous.ip == r.ip && previous.country == r.country && previous.warp == r.warp {
@@ -410,13 +410,15 @@ enum HistoryFilter: String, CaseIterable {
         }
     }
 }
-let providers = ["Amnezia","BlancVPN","WARP","AmneziaWG","Без VPN","Другой"]
+let providers = ["Amnezia","BlancVPN","WARP","AmneziaWG","Happ","INCY","Без VPN","Другой"]
 struct Brand {
     let name:String
     var colors:[Color] {
         switch name {
         case "BlancVPN": return [0x62D6FF,0x3283FF,0x455DEB].map(rgb)
         case "Amnezia","AmneziaWG": return [0x74CDBF,0x91BAE2,0x8A72C3,0xF7BD85,0xFA8D24].map(rgb)
+        case "Happ": return [0xBD9CFF,0x835FFF].map(rgb)
+        case "INCY": return [0x62E7FF,0x347DED,0x715EFF].map(rgb)
         case "WARP": return [0xFFBC52,0xF6821F,0xEF5183].map(rgb)
         case "Без VPN": return [0x41D8BC,0x339AB9].map(rgb)
         default: return [.secondary.opacity(0.42),.secondary.opacity(0.18)]
@@ -434,6 +436,8 @@ struct Brand {
             if ["Amnezia","AmneziaWG","BlancVPN","WARP"].contains(name),
                let icon = Self.icons[name == "BlancVPN" ? "Blanc" : name == "WARP" ? "WARP" : "Amnezia"] {
                 Image(nsImage:icon).resizable()
+            } else if name == "Happ" || name == "INCY" {
+                gradient.overlay(Text(name == "Happ" ? "H" : "I").font(.system(size:size*0.58,weight:.bold,design:.rounded)).foregroundStyle(.white))
             } else {
                 gradient.overlay(Image(systemName:name == "Без VPN" ? "house.fill" : "network").foregroundStyle(.white).font(.system(size:15,weight:.medium)))
             }

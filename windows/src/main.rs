@@ -1,12 +1,13 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+mod clients;
 mod net;
 #[cfg(windows)]
 mod platform;
 mod update;
 #[cfg(not(windows))]
 mod platform {
-    pub fn detect() -> String {
-        crate::net::UNKNOWN.into()
+    pub fn detect() -> (String, bool) {
+        (crate::net::UNKNOWN.into(), false)
     }
 }
 use net::*;
@@ -21,17 +22,13 @@ use std::{
 };
 
 fn measure(network: &Network, request: &Value, stop: &Stop, emit: &Emit) -> Result<Value> {
-    // The test must never reuse a transport connection opened by a previous VPN.
-    let mut fresh = Network::new();
-    fresh.traffic = network.traffic.clone();
-    let network = &fresh;
     let mode = request["mode"].as_str().unwrap_or("Полный");
     let (count, down, up, ds, us) = plan(mode);
     let start = network.route().ok();
     cancel(stop)?;
-    let name = start
+    let (name, zapret) = start
         .as_ref()
-        .map(|r| r.client.clone())
+        .map(|r| (r.client.clone(), r.zapret))
         .unwrap_or_else(platform::detect);
     if request["vpnOnly"] == true && !VPN.contains(&name.as_str()) {
         return Ok(json!({"skip":true,"route":start}));
@@ -76,15 +73,20 @@ fn measure(network: &Network, request: &Value, stop: &Stop, emit: &Emit) -> Resu
     }
     let route = end.or(start).unwrap_or(Exit {
         client: name,
+        zapret,
         ..Default::default()
     });
     Ok(
-        json!({"route":route,"reading":{"mode":mode,"date":chrono::Local::now().timestamp_millis(),"ping":ping,"jitter":jitter,"down":download,"up":upload,"source":NAMES[test.server],"rotated":rotated,"verified":verified,"complete":(down==0||download.is_some())&&(up==0||upload.is_some()),"country":route.country,"node":route.node,"client":route.client},"error":errors.join(" · ")}),
+        json!({"route":route,"reading":{"mode":mode,"date":chrono::Local::now().timestamp_millis(),"ping":ping,"jitter":jitter,"down":download,"up":upload,"source":NAMES[test.server],"rotated":rotated,"verified":verified,"complete":(down==0||download.is_some())&&(up==0||upload.is_some()),"country":route.country,"node":route.node,"client":route.client,"zapret":route.zapret},"error":errors.join(" · ")}),
     )
 }
 
 fn job(net: Network, v: Value, stop: Stop, emit: Emit) {
     thread::spawn(move || {
+        let net = Network {
+            traffic: net.traffic.clone(),
+            ..Network::new()
+        };
         let result = match v["cmd"].as_str().unwrap_or("") {
             "test" => measure(&net, &v, &stop, &emit),
             "stability" => {

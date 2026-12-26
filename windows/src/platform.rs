@@ -41,38 +41,71 @@ fn adapter() -> Option<(u32, String)> {
         ))
     }
 }
-pub fn detect() -> String {
-    let Some((_, text)) = adapter() else {
-        return UNKNOWN.into();
-    };
-    if text.contains("blanc") {
-        return "BlancVPN".into();
+fn proxy_owner() -> Option<u32> {
+    let settings = RegKey::predef(HKEY_CURRENT_USER)
+        .open_subkey(r"Software\Microsoft\Windows\CurrentVersion\Internet Settings")
+        .ok()?;
+    if settings.get_value::<u32, _>("ProxyEnable").ok()? == 0 {
+        return None;
     }
-    if text.contains("warp") {
-        return "WARP".into();
+    let server = settings.get_value::<String, _>("ProxyServer").ok()?;
+    let port = clients::proxy_port(&server)?;
+    // Read only the local listener owning the configured loopback proxy.
+    let mut size = 0;
+    let ipv6 = server.contains("[::1]");
+    let family = if ipv6 { 23 } else { 2 };
+    unsafe {
+        GetExtendedTcpTable(
+            std::ptr::null_mut(),
+            &mut size,
+            0,
+            family,
+            TCP_TABLE_OWNER_PID_LISTENER,
+            0,
+        );
+        if !(4..=16_777_216).contains(&size) {
+            return Some(0);
+        }
+        let mut buffer = vec![0u32; (size as usize).div_ceil(4)];
+        if GetExtendedTcpTable(
+            buffer.as_mut_ptr().cast(),
+            &mut size,
+            0,
+            family,
+            TCP_TABLE_OWNER_PID_LISTENER,
+            0,
+        ) != 0
+        {
+            return Some(0);
+        }
+        let stride = if ipv6 {
+            size_of::<MIB_TCP6ROW_OWNER_PID>()
+        } else {
+            size_of::<MIB_TCPROW_OWNER_PID>()
+        } / 4;
+        for row in buffer[1..].chunks_exact(stride).take(buffer[0] as usize) {
+            if ipv6 {
+                let entry = &*row.as_ptr().cast::<MIB_TCP6ROW_OWNER_PID>();
+                if u16::from_be(entry.dwLocalPort as u16) == port
+                    && (entry.ucLocalAddr == [0; 16]
+                        || entry.ucLocalAddr == std::net::Ipv6Addr::LOCALHOST.octets())
+                {
+                    return Some(entry.dwOwningPid);
+                }
+            } else {
+                let entry = &*row.as_ptr().cast::<MIB_TCPROW_OWNER_PID>();
+                if u16::from_be(entry.dwLocalPort as u16) == port
+                    && (entry.dwLocalAddr == 0 || entry.dwLocalAddr.to_ne_bytes()[0] == 127)
+                {
+                    return Some(entry.dwOwningPid);
+                }
+            }
+        }
     }
-    if text.contains("amneziawg") {
-        return "AmneziaWG".into();
-    }
-    if text.contains("amnezia") {
-        return "Amnezia".into();
-    }
-    if ![
-        "tun",
-        "wireguard",
-        "vpn",
-        "wintun",
-        "tap-",
-        "sing-box",
-        "awg",
-    ]
-    .iter()
-    .any(|s| text.contains(s))
-    {
-        return DIRECT.into();
-    }
-    // Only infer a client from processes when a tunnel is actually routing traffic.
-    let mut found = Vec::new();
+    Some(0)
+}
+pub fn detect() -> (String, bool) {
+    let mut processes = clients::Processes::new();
     unsafe {
         let snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
         if snap != INVALID_HANDLE_VALUE {
@@ -80,26 +113,20 @@ pub fn detect() -> String {
             e.dwSize = size_of::<PROCESSENTRY32W>() as u32;
             let mut ok = Process32FirstW(snap, &mut e);
             while ok != 0 {
-                let exe = string(&e.szExeFile);
-                for (pattern, name) in [
-                    ("blanc", "BlancVPN"),
-                    ("amneziawg", "AmneziaWG"),
-                    ("amneziavpn", "Amnezia"),
-                ] {
-                    if exe.starts_with(pattern) && !found.contains(&name) {
-                        found.push(name)
-                    }
-                }
+                processes.insert(
+                    e.th32ProcessID,
+                    (e.th32ParentProcessID, string(&e.szExeFile)),
+                );
                 ok = Process32NextW(snap, &mut e);
             }
             CloseHandle(snap);
         }
     }
-    if found.len() == 1 {
-        found[0].into()
-    } else {
-        UNKNOWN.into()
-    }
+    clients::classify(
+        adapter().as_ref().map(|(_, s)| s.as_str()),
+        &processes,
+        proxy_owner(),
+    )
 }
 fn login(enable: Option<bool>) -> bool {
     let Ok((key, _)) = RegKey::predef(HKEY_CURRENT_USER)
