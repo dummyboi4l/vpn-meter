@@ -1,0 +1,14 @@
+.DS_Store
+target/
+build/
+dist/
+*.xcodeproj/
+*.xcworkspace/
+*.entitlements
+*.key
+*.pem
+*.p12
+.env*
+*.mobileprovision
+*.provisionprofile
+*.dSYM/
