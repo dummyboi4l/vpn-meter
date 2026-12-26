@@ -21,6 +21,10 @@ use std::{
 };
 
 fn measure(network: &Network, request: &Value, stop: &Stop, emit: &Emit) -> Result<Value> {
+    // The test must never reuse a transport connection opened by a previous VPN.
+    let mut fresh = Network::new();
+    fresh.traffic = network.traffic.clone();
+    let network = &fresh;
     let mode = request["mode"].as_str().unwrap_or("Полный");
     let (count, down, up, ds, us) = plan(mode);
     let start = network.route().ok();

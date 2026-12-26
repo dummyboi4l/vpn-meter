@@ -1,6 +1,7 @@
 // Offline regression suite. Run with ./test.sh in Source.
 import Foundation
 import AppKit
+import CryptoKit
 private actor Fixture: Measuring {
     var sequence: [Exit?]
     let failure: Bool?
@@ -61,6 +62,21 @@ private final class SimulatedCloudflare: URLProtocol {
         let key = "VPNMeter.Tests."+UUID().uuidString
         let defaults = UserDefaults(suiteName:key)!
         defer { defaults.removePersistentDomain(forName:key) }
+        let firstLaunch = Model(watch:false,defaults:defaults)
+        precondition(firstLaunch.automaticUpdates)
+        firstLaunch.automaticUpdates = false
+        precondition(!Model(watch:false,defaults:defaults).automaticUpdates)
+        let signer = Curve25519.Signing.PrivateKey()
+        let pub = signer.publicKey.rawRepresentation.base64EncodedString()
+        let data = Data("abc".utf8)
+        let digest = SHA256.hash(data:data).map { String(format:"%02x",$0) }.joined()
+        let sig = try signer.signature(for:Data("VPNMeter-v1\nmacos-arm64\n2.3.0\n3\n".appending(digest).utf8)).base64EncodedString()
+        let release = MeterRelease(version:"2.3.0",size:"3",sha256:digest,signature:sig)
+        let count = try release.validate(key:pub)
+        precondition(count == 3 && release.matches(data) && !release.matches(Data("abd".utf8)))
+        precondition((try? release.validate()) == nil)
+        precondition((try? MeterRelease(version:"2.4.0",size:"3",sha256:digest,signature:sig).validate(key:pub)) == nil)
+        print("PASS update preference, signature, tampering and wrong publisher")
         let a = Exit(ip:"192.0.2.1",country:"RU",node:"DME",warp:false)
         let b = Exit(ip:a.ip,country:a.country,node:"LED",warp:false)
         let c = Exit(ip:"192.0.2.2",country:"CH",node:"ZRH",warp:false)

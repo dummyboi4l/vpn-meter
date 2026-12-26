@@ -288,6 +288,20 @@ struct PreferencesPage:View {
                 }
                 Text("Правый клик запускает тест, ⌥ + клик открывает историю, ⇧ + клик запускает расширенный тест.").foregroundStyle(c.soft).font(.caption)
             }
+            section("Обновления","arrow.down.circle") {
+                Toggle("Загружать обновления автоматически",isOn:$m.automaticUpdates)
+                Text("Проверка при запуске и раз в сутки через GitHub. Установка по кнопке.").font(.caption).foregroundStyle(c.soft)
+                HStack {
+                    Button("Проверить сейчас") { m.checkUpdate() }
+                    if let release = m.pendingRelease {
+                        if MeterRelease.publicBuild {
+                            Button("Установить") { m.installUpdate() }.disabled(m.busy)
+                        }
+                        Button("В Finder") { NSWorkspace.shared.activateFileViewerSelecting([release.1]) }
+                    }
+                }.disabled(m.checkingUpdates)
+                if !m.updateMessage.isEmpty { Text(m.updateMessage).font(.caption).foregroundStyle(c.soft) }
+            }
             section("Уведомления","bell") {
                 Toggle("Результаты автозамеров",isOn:Binding(get:{m.options.notifyResults},set:{m.setNotifications(true,enabled:$0)}))
                 Toggle("Обрывы, восстановление и падение скорости",isOn:Binding(get:{m.options.notifyChanges},set:{m.setNotifications(false,enabled:$0)}))
@@ -315,7 +329,7 @@ struct PreferencesPage:View {
                 TextField("Метка сети · автоматически по Wi-Fi",text:$m.options.network)
                 Text("Если имя Wi-Fi недоступно, укажи свою метку для новых замеров. Меняй её при переходе в другую сеть.").font(.caption).foregroundStyle(c.soft)
             }
-            Text("VPN Meter 2.1.1").font(.caption).foregroundStyle(c.soft).frame(maxWidth:.infinity)
+            Text("VPN Meter 2.2.0").font(.caption).foregroundStyle(c.soft).frame(maxWidth:.infinity)
         }.toggleStyle(.switch).controlSize(.small).font(.system(size:12)).tint(c.blue)
     }
 }

@@ -67,6 +67,13 @@ enum HistoryFilter: String, CaseIterable {
     @Published var refreshing = false
     let make: () -> any Measuring
     let detect: (Exit?) async -> String
+    @Published var automaticUpdates = true {
+        didSet { store.set(automaticUpdates,forKey:"automaticUpdates"); scheduleUpdate() }
+    }
+    @Published var checkingUpdates = false
+    @Published var updateMessage = ""
+    @Published var pendingRelease: (MeterRelease, URL)?
+    var updateTimer:Task<Void,Never>?
     let watch:Bool
     let store:UserDefaults
     @Published var result: Reading? {
@@ -131,6 +138,7 @@ enum HistoryFilter: String, CaseIterable {
         }
         self.detect = detect
         store = defaults
+        _automaticUpdates = Published(initialValue:defaults.object(forKey:"automaticUpdates") as? Bool ?? true)
         // Restore without firing didSet and overwriting the persisted history.
         let saved = (try? JSONDecoder().decode([Reading].self,from:defaults.data(forKey:"history") ?? Data())) ?? []
         _history = Published(initialValue:saved)
@@ -147,6 +155,7 @@ enum HistoryFilter: String, CaseIterable {
         }
         guard watch else { return }
         armSchedule()
+        scheduleUpdate()
         monitor.pathUpdateHandler = { [weak self] path in
             let connected = path.status == .satisfied
             Task { @MainActor in
@@ -164,6 +173,7 @@ enum HistoryFilter: String, CaseIterable {
         monitor.start(queue:DispatchQueue(label:"path",qos:.utility))
     }
     deinit {
+        updateTimer?.cancel()
         monitor.cancel()
         scheduled?.cancel()
         diagnosticTask?.cancel()

@@ -42,9 +42,6 @@ impl Exit {
                     && !self.warp
                     && !["XX", "T1", ""].contains(&self.country.as_str())))
     }
-    pub fn vpn(&self) -> bool {
-        VPN.contains(&self.client.as_str())
-    }
 }
 pub fn plan(mode: &str) -> (usize, u64, u64, u64, u64) {
     match mode {
@@ -140,7 +137,20 @@ impl Network {
     }
     pub fn route(&self) -> Result<Exit> {
         let mut text = String::new();
-        self.send(&format!("{CF}cdn-cgi/trace"), 0, 4)?
+        // A pooled connection can survive a VPN switch and report the old exit IP.
+        Client::builder()
+            .https_only(true)
+            .redirect(reqwest::redirect::Policy::none())
+            .timeout(Duration::from_secs(4))
+            .build()
+            .map_err(|_| "Ошибка сети")?
+            .get(format!(
+                "{CF}cdn-cgi/trace?r={}",
+                chrono::Utc::now().timestamp_millis()
+            ))
+            .send()
+            .and_then(Response::error_for_status)
+            .map_err(|_| "Сбой проверки сети")?
             .take(8192)
             .read_to_string(&mut text)
             .map_err(|_| "Сбой проверки сети")?;

@@ -13,7 +13,7 @@ const providers = [
     "Другой",
   ],
   isVPN = (x) => providers.slice(0, 4).includes(x);
-const logos = { BlancVPN: "@BLANC@", Amnezia: "@AMNEZIA@", WARP: "@WARPICON@" };
+const logos = { BlancVPN: "blanc", Amnezia: "amnezia", WARP: "warp" };
 logos.AmneziaWG = logos.Amnezia;
 const services = {
   "www.youtube.com": "YouTube",
@@ -134,7 +134,7 @@ function brand(x) {
   );
 }
 const badge = (x) =>
-  `<span class="logo" style="${brand(x)};background-image:${logos[x] ? "url(data:image/png;base64," + logos[x] + ")" : "var(--brand)"}">${logos[x] ? "" : x === "Без VPN" ? "⌂" : "◎"}</span>`;
+  `<span class="logo" style="${brand(x)};background-image:${logos[x] ? "var(--" + logos[x] + ")" : "var(--brand)"}">${logos[x] ? "" : x === "Без VPN" ? "⌂" : "◎"}</span>`;
 const btn = (id, text, cls = "", off = false) =>
   `<button data-act="${e(id)}" class="${cls}" ${off ? "disabled" : ""}>${text}</button>`;
 function pick(id, list, selected = cfg[id], off = false) {
@@ -462,6 +462,7 @@ function tip() {
         : labels[cfg.tray] || "Правый клик запускает замер"),
   });
 }
+let lastView = "";
 function render() {
   const scroll = root.querySelector("main")?.scrollTop || 0;
   root.className = kind;
@@ -471,14 +472,18 @@ function render() {
   }
   const widget = kind === "widget",
     title = widget ? who() + " · " + place(route?.country) : "VPN Meter";
-  const header = `<header><h1 class="grow clip">${e(title)}</h1><small>${last?.date && !busy ? last.mode + " · " + time(last.date) : ""}</small>${btn(widget ? "panel" : "widget", widget ? "↗" : "▣", "icon")}${btn("hide", "×", "icon")}</header>`;
+  const header = `<header><h1 class="grow clip">${e(title)}</h1><small>${last?.date && !busy ? e(last.mode) + " · " + time(last.date) : ""}</small>${btn(widget ? "panel" : "widget", widget ? "↗" : "▣", "icon")}${btn("hide", "×", "icon")}</header>`;
   root.innerHTML =
     header +
     (widget
       ? ""
       : `<nav>${["◴  Замер", "↶  История", "∿  Монитор", "⚙  Настройки"].map((x, i) => btn("page" + i, x, i === page ? "on" : "")).join("")}</nav>`) +
     `<main><div class="stack">${widget ? hero() + action() + toggle("auto", "Автозамер") + recent() : [home, historyPage, monitor, settings][page]()}</div></main>`;
-  root.querySelector("main").scrollTop = scroll;
+  const main = root.querySelector("main"),
+    view = kind + page;
+  if (lastView !== view) main.classList.add("enter");
+  else main.scrollTop = scroll;
+  lastView = view;
 }
 function save() {
   send("save", { data: { cfg, historyRows, issues, day, reserved, rx, tx } });
@@ -605,7 +610,7 @@ function clock(v) {
   )
     send("stop");
   if (v.pathChange) refreshAt = now() + cfg.delay * 1000;
-  if (cfg.updates && now() >= updateAt) update();
+  if (cfg.updates && !busy && online && !metered && now() >= updateAt) update();
   if (!busy && online) {
     if (when && now() >= when) {
       when = 0;
@@ -619,7 +624,10 @@ function clock(v) {
     if (
       scheduled ||
       (now() >= refreshAt &&
-        (cfg.auto || cfg.alerts || cfg.tray !== "Только щит"))
+        (cfg.auto ||
+          cfg.alerts ||
+          kind === "widget" ||
+          cfg.tray !== "Только щит"))
     ) {
       refreshAt = now() + (battery && cfg.energy ? 90000 : 30000);
       send("route");
@@ -629,7 +637,7 @@ function clock(v) {
 }
 function show(k) {
   if (k === "hide") {
-    if (kind === "speed") kind = "panel";
+    kind = "panel";
     send("show", { kind: k });
     return;
   }
@@ -713,7 +721,7 @@ window.receive = (v) => {
       }
       return;
     }
-    const s = v.saved;
+    const s = v.saved || {};
     cfg = { ...defaults, ...s.cfg };
     historyRows = s.historyRows || [];
     issues = s.issues || [];
@@ -726,7 +734,7 @@ window.receive = (v) => {
     schedule();
     refreshAt = now() + 30000;
     send("route");
-    if (cfg.updates) update();
+    // Let the first system tick report whether the network is metered.
     render();
     return;
   }
@@ -740,6 +748,10 @@ window.receive = (v) => {
       return;
     }
     if (v.click === "test" || v.click === "extended") {
+      if (busy && busy !== "test") {
+        show("panel");
+        return;
+      }
       show("speed");
       start(
         v.click === "extended"

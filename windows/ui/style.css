@@ -2,6 +2,9 @@
   box-sizing: border-box;
 }
 :root {
+  --blanc: url("data:image/png;base64,@BLANC@");
+  --amnezia: url("data:image/png;base64,@AMNEZIA@");
+  --warp: url("data:image/png;base64,@WARPICON@");
   color-scheme: dark;
   --bg: #111318;
   --fg: #f5f6fb;
@@ -56,6 +59,8 @@ main {
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
+}
+main.enter {
   animation: appear 0.18s ease-out;
 }
 @keyframes appear {

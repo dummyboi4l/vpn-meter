@@ -43,6 +43,7 @@ enum MeterStore {
         return FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString,isDirectory:true)
         #else
         guard let id = Bundle.main.object(forInfoDictionaryKey:"VPNMeterGroup") as? String,
+              id != "local.meter.preview",
               let group = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier:id) else { return nil }
         return group.appendingPathComponent("Status",isDirectory:true)
         #endif
