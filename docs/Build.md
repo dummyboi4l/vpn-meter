@@ -9,12 +9,29 @@
 ```powershell
 Set-Location windows
 cargo test --locked
+cargo test --locked --features diagnostics
 cargo build --release --locked
 $process = Start-Process .\target\release\vpn-meter.exe -ArgumentList '--smoke-test' -PassThru -Wait
 $process.ExitCode
 ```
 
 Код возврата 0 означает, что приложение создало значок в трее и WebView2 отрисовал четыре вкладки и два компактных вида. Обычный запуск выполняется без аргументов. В режиме проверки сетевые тесты не запускаются.
+
+### Проверки интерфейса Windows
+
+Из корня репозитория запустите девять локальных сценариев. Для них нужны Node.js и jsdom. Скрипты имитируют обмен событиями между WebView2 и Rust.
+
+```powershell
+npm install --prefix .\checks --no-save --no-package-lock jsdom@26.1.0
+foreach ($file in Get-ChildItem .\checks\*.cjs) {
+    node $file.FullName
+    if ($LASTEXITCODE -ne 0) { throw $file.Name }
+}
+```
+
+### Сборка для распространения
+
+Выпуск 2.2.1 для Windows собран под `x86_64-pc-windows-msvc` с `-C target-feature=+crt-static` и `--release --locked --no-default-features`. Для такой сборки нужен WebView2 Runtime. Диагностический журнал JSONL включается только флагом `--features diagnostics`. Не используйте его для публичной поставки.
 
 ## macOS 26 · Apple Silicon
 

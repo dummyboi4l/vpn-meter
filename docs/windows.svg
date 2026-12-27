@@ -3,6 +3,6 @@
   <rect x="1" y="1" width="508" height="98" rx="19" fill="#122035" stroke="#80baff" stroke-width="2"/>
   <g fill="#80baff"><path d="M24 30l20-3v22H24zm23-3 25-4v26H47zM24 52h20v22l-20-3zm23 0h25v26l-25-4z"/></g>
   <text x="99" y="46" font-weight="700" font-size="27" fill="white">Скачать для Windows x64</text>
-  <text x="100" y="73" font-size="16" fill="#80baff">Windows 10 / 11   ·   EXE   ·   тестовая версия</text>
+  <text x="100" y="73" font-size="16" fill="#80baff">Windows 10 / 11   ·   EXE   ·   WebView2</text>
   <path d="M465 34v27m-12-11 12 12 12-12m-25 20h26" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="4" stroke="#80baff"/>
 </svg>

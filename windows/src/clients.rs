@@ -13,6 +13,11 @@ fn known(word: &str) -> Option<&'static str> {
         _ => None,
     }
 }
+#[cfg(windows)]
+pub(crate) fn is_happ_adapter(name: &str) -> bool {
+    name.split(|c: char| !c.is_ascii_alphanumeric())
+        .any(|w| known(w) == Some("Happ"))
+}
 fn executable(exe: &str) -> Option<&'static str> {
     let stem = exe.strip_suffix(".exe")?;
     known(&stem.replace(['-', '_', ' '], ""))
@@ -49,6 +54,10 @@ pub fn classify(
             let Some((parent, exe)) = processes.get(&pid) else {
                 break;
             };
+            // A running service alone does not prove that Happ is active.
+            if exe == "happd.exe" {
+                return ("Happ".into(), zapret);
+            }
             if let Some(name) = executable(exe) {
                 return (name.into(), zapret);
             }
@@ -117,6 +126,10 @@ mod tests {
         );
         assert_eq!(proxy_port("http=localhost:8000"), None);
         assert_eq!(proxy_port("example.com:443"), None);
+        let service = Processes::from([(4, (0, "happd.exe".to_string()))]);
+        assert_eq!(classify(Some("ethernet"), &service, Some(4)).0, "Happ");
+        assert_eq!(classify(Some("ethernet"), &service, None).0, DIRECT);
+        assert_eq!(classify(Some("wintun"), &service, None).0, UNKNOWN);
     }
     #[test]
     fn zapret_is_an_independent_marker() {

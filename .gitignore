@@ -12,3 +12,5 @@ dist/
 *.mobileprovision
 *.provisionprofile
 *.dSYM/
+
+checks/node_modules/

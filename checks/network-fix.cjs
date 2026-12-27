@@ -1,0 +1,25 @@
+const {JSDOM}=require("jsdom"), fs=require('fs'), assert=require('assert/strict');
+const {window:w}=new JSDOM('<div id="app"></div>',{runScripts:"outside-only"});
+const sent=[];
+w.ipc={postMessage:m=>sent.push(JSON.parse(m))};
+w.eval(fs.readFileSync("windows/ui/app.js","utf8"));
+const d=w.document, click=k=>d.querySelector('[data-act="'+k+'"]').click();
+w.receive({ready:true,version:"2.2.1-test.4",diagnostics:true,saved:{}});
+const route={ip:"192.0.2.7",client:"Happ",country:"CH",node:"ZRH",warp:false};
+w.receive({routeResult:route});
+click("test");
+w.receive({stage:"Проверка маршрута",progress:.05});
+w.receive({stage:"Задержка",sample:650,progress:.18});
+w.receive({ping:null,jitter:null,clearLatency:true});
+assert.equal(d.querySelector('[data-delay=ping]').textContent,"— мс");
+w.receive({stage:"Загрузка",sample:8.32,progress:.65});
+const reason="Маршрут не подтверждён после замера";
+w.receive({finished:true,route,reading:{country:"CH",client:"Happ",node:"ZRH",date:Date.now(),mode:"Полный",
+  ping:null,jitter:null,down:8.32,up:2.1,verified:false,complete:false,note:reason,source:"LibreSpeed · FRA"},error:reason+". Вне рейтинга."});
+w.receive({routeResult:null});
+assert(d.querySelector(".notice").textContent.includes(reason));
+click("page1");
+assert.equal(d.querySelector(".history-reason").textContent,reason);
+assert(!d.querySelector("section .logo"));
+assert(!JSON.stringify(sent.findLast(m=>m.cmd==="save")).includes(route.ip));
+console.log("PASS: partial result, retained warning and charts, no ranking or logged IP");

@@ -15,7 +15,12 @@ const providers = [
     "Другой",
   ],
   isVPN = (x) => providers.slice(0, 6).includes(x);
-const logos = { BlancVPN: "blanc", Amnezia: "amnezia", WARP: "warp" };
+const logos = {
+  BlancVPN: "blanc",
+  Amnezia: "amnezia",
+  WARP: "warp",
+  Happ: "happ",
+};
 logos.AmneziaWG = logos.Amnezia;
 const services = {
   "www.youtube.com": "YouTube",
@@ -65,6 +70,7 @@ let page = 0,
   kind = "panel",
   version = "",
   login = false,
+  diagnostics = false,
   notice = "",
   updating = "",
   filter = "Все сети",
@@ -144,7 +150,40 @@ function brand(x) {
   );
 }
 const badge = (x) =>
-  `<span class="logo" style="${brand(x)};background-image:${logos[x] ? "var(--" + logos[x] + ")" : "var(--brand)"}">${logos[x] ? "" : x === "Happ" ? "H" : x === "INCY" ? "I" : x === "Без VPN" ? "⌂" : "◎"}</span>`;
+  `<span class="logo" style="${brand(x)};background-image:${logos[x] ? "var(--" + logos[x] + ")" : "var(--brand)"}">${logos[x] ? "" : x === "INCY" ? "I" : x === "Без VPN" ? "⌂" : "◎"}</span>`;
+const icons = {
+  close: '<path d="m5 5 10 10M15 5 5 15"/>',
+  compact:
+    '<rect x="2.5" y="3.5" width="15" height="13" rx="2.2"/><rect x="9" y="9" width="6" height="4.5" rx=".8"/>',
+  expand:
+    '<path d="M10.5 3.5h6v6m0-6-8 8M8.5 5H5a1.5 1.5 0 0 0-1.5 1.5V15A1.5 1.5 0 0 0 5 16.5h8.5A1.5 1.5 0 0 0 15 15v-3.5"/>',
+  export:
+    '<path d="M10 13V3m-3.5 3.5L10 3l3.5 3.5M4 11v4.5A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5V11"/>',
+  check: '<path d="m4 10 4 4 8-9"/>',
+  info: '<circle cx="10" cy="10" r="7.4"/><path d="M10 9v5m0-8v.1"/>',
+  bolt: '<path d="m11.8 2-8 9h5.5l-1 7 8-10h-5.5Z"/>',
+  bars: '<path d="M3 15v-3m4 3V9m4 6V6m4 9V3" stroke-width="2.2"/>',
+  chevron: '<path d="m6 8 4 4 4-4"/>',
+  eye: '<path d="M2 10s3-4.5 8-4.5 8 4.5 8 4.5-3 4.5-8 4.5S2 10 2 10Z"/><circle cx="10" cy="10" r="2"/>',
+  eyeOff:
+    '<path d="M3 3l14 14M8 5.7a9 9 0 0 1 2-.2c5 0 8 4.5 8 4.5a12 12 0 0 1-2.4 2.5m-2.4 1.5c-1 .4-2 .5-3.2.5-5 0-8-4.5-8-4.5s1-1.5 2.8-2.7"/>',
+  refresh: '<path d="M16 4v4h-4m3.7 0a6 6 0 1 0 .1 4"/>',
+  test: '<path d="M3.8 15.5a7 7 0 1 1 12.4 0ZM10 11.5l3-3"/>',
+  history: '<path d="M3 4v4h4m-3.7-.5a7 7 0 1 1 .1 5M10 6.5v4l3 2"/>',
+  monitor: '<path d="M2 10h3l2-5 3 10 3-7 2 2h3"/>',
+  settings:
+    '<path d="M3 5h14M3 10h14M3 15h14"/><circle cx="7" cy="5" r="1.7"/><circle cx="13" cy="10" r="1.7"/><circle cx="8.5" cy="15" r="1.7"/>',
+  down: '<circle cx="10" cy="10" r="7"/><path d="M10 6.5v7m-3-3 3 3 3-3"/>',
+  up: '<circle cx="10" cy="10" r="7"/><path d="M10 13.5v-7m-3 3 3-3 3 3"/>',
+  clock: '<circle cx="10" cy="11" r="6.5"/><path d="M10 7.5v4l3 1.5M8 2h4"/>',
+  play: '<path d="m7 4 9 6-9 6Z" fill="currentColor" stroke="none"/>',
+  stop: '<rect x="6" y="6" width="8" height="8" rx="1" fill="currentColor" stroke="none"/>',
+  warn: '<path d="m9 3.5-7 12a1 1 0 0 0 .9 1.5h14.2a1 1 0 0 0 .9-1.5l-7-12a1.15 1.15 0 0 0-2 0ZM10 8v3m0 3h.01"/>',
+};
+const icon = (name) =>
+  `<svg class="ui-icon" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
+const iconButton = (id, name, label, off = false) =>
+  `<button type="button" class="icon icon-control" data-act="${id}" title="${label}" aria-label="${label}" ${off ? "disabled" : ""}>${icon(name)}</button>`;
 const btn = (id, text, cls = "", off = false) =>
   `<button data-act="${e(id)}" class="${cls}" ${off ? "disabled" : ""}>${text}</button>`;
 function pick(id, list, selected = cfg[id], off = false) {
@@ -201,41 +240,327 @@ function quality(r) {
       );
   return `<div class="row" title="Оценка учитывает скорость, задержку, джиттер и стабильность блоков"><div class="ring" style="--n:${n};--t:var(--${n >= 75 ? "mint" : "gold"})"><b>${n}</b></div><div class="grow"><b>${n >= 90 ? "Отличное" : n >= 75 ? "Хорошее" : n >= 50 ? "Среднее" : "Слабое"} соединение</b><br><small>${cfg.profile} · ${r.mode}</small></div>${base ? `<div class="right"><b class="blue">${Math.round((r.down / base.down) * 100)}% от скорости без VPN</b><br><small>${num(base.down)} МБ/с · ${r.network ? "одна метка" : "сеть не сверена"}</small></div>` : ""}</div>`;
 }
-function graph(values, color) {
-  const vals = values || [],
-    max = Math.max(...vals, 1),
-    p = vals.map((x, i) => [
-      3 + (147 * i) / Math.max(1, vals.length - 1),
-      26 - (22 * x) / max,
-    ]),
-    c = "var(--" + color + ")";
-  if (!p.length)
-    return `<svg><path d="M2 14 H146" stroke="${c}" opacity=".4" stroke-dasharray="3 4"/></svg>`;
-  let d = "M" + p[0];
-  for (let i = 1; i < p.length; i++) {
-    let [a, b] = p[i - 1],
-      [x, y] = p[i],
-      m = (a + x) / 2;
-    d += ` C${m} ${b} ${m} ${y} ${x} ${y}`;
+const reducedMotion = () =>
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const runningCharts = new WeakMap();
+const graphWidth = 153;
+const points = 25;
+function graphPoints(values) {
+  if (!values?.length) return Array(points).fill(15);
+  const max = Math.max(...values, 1);
+  return Array.from({ length: points }, (_, i) => {
+    const at = (i / (points - 1)) * (values.length - 1);
+    const low = Math.floor(at);
+    const sample =
+      values[low] + (values[Math.ceil(at)] - values[low]) * (at - low);
+    return 25 - (sample / max) * 21;
+  });
+}
+function graphPath(values) {
+  const step = (graphWidth - 6) / (points - 1);
+  let path = `M3 ${values[0]}`;
+  for (let i = 1; i < values.length; i++) {
+    const x = 3 + i * step;
+    const middle = x - step / 2;
+    path += ` C${middle} ${values[i - 1]} ${middle} ${values[i]} ${x} ${values[i]}`;
   }
-  const [x, y] = p.at(-1);
-  return `<svg viewBox="0 0 153 30" preserveAspectRatio="none"><defs><linearGradient id="${color}" x2="0" y2="1"><stop stop-color="${c}" stop-opacity=".3"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><path d="${d} V30 H3 Z" fill="url(#${color})"/><path d="${d}" fill="none" stroke="${c}" stroke-width="1.7"/><circle cx="${x}" cy="${y}" r="2.7" fill="${c}"/></svg>`;
+  return path;
 }
+function graph(values, color) {
+  const ys = graphPoints(values),
+    d = graphPath(ys);
+  const palette = `var(--${color})`,
+    empty = !values?.length;
+  return `<svg class="spark" viewBox="0 0 153 30" preserveAspectRatio="none" aria-hidden="true" data-points="${ys.join(" ")}"><defs><linearGradient id="spark-${color}" x2="0" y2="1"><stop stop-color="${palette}" stop-opacity=".28"/><stop offset="1" stop-color="${palette}" stop-opacity="0"/></linearGradient></defs><path class="spark-fill" d="${d} V30 H3 Z" fill="url(#spark-${color})" opacity="${empty ? 0 : 1}"/><path class="spark-line" d="${d}" fill="none" stroke="${palette}" stroke-width="1.6" ${empty ? 'opacity=".34" stroke-dasharray="3 4"' : ""}/><circle cx="150" cy="${ys.at(-1)}" r="2.6" fill="${palette}" opacity="${empty ? 0 : 1}"/></svg>`;
+}
+function updateGraph(svg, values) {
+  const target = graphPoints(values);
+  const previous = svg.dataset.points.split(" ").map(Number);
+  // A new sample continues from the currently drawn curve.
+  window.cancelAnimationFrame?.(runningCharts.get(svg) || 0);
+  const line = svg.querySelector(".spark-line"),
+    fill = svg.querySelector(".spark-fill");
+  const dot = svg.querySelector("circle");
+  const visible = !!values?.length;
+  if (visible) line.removeAttribute("stroke-dasharray");
+  else line.setAttribute("stroke-dasharray", "3 4");
+  line.setAttribute("opacity", visible ? 1 : 0.34);
+  fill.setAttribute("opacity", visible ? 1 : 0);
+  dot.setAttribute("opacity", visible ? 1 : 0);
+  const draw = (ys) => {
+    const path = graphPath(ys);
+    line.setAttribute("d", path);
+    fill.setAttribute("d", path + " V30 H3 Z");
+    dot.setAttribute("cy", ys.at(-1));
+    svg.dataset.points = ys.join(" ");
+  };
+  if (
+    reducedMotion() ||
+    !window.requestAnimationFrame ||
+    previous.every((v, i) => v === target[i])
+  ) {
+    draw(target);
+    return;
+  }
+  let started;
+  const animate = (time) => {
+    if (!svg.isConnected) return;
+    started ??= time;
+    const t = Math.min(1, (time - started) / 250);
+    const progress = t * t * (3 - 2 * t);
+    draw(previous.map((v, i) => v + (target[i] - v) * progress));
+    if (t < 1) runningCharts.set(svg, requestAnimationFrame(animate));
+  };
+  runningCharts.set(svg, requestAnimationFrame(animate));
+}
+
+const digitSize = (v) =>
+  v.length >= 7 ? "64%" : v.length === 6 ? "78%" : "100%";
 const value = (v, u = "МБ/с") =>
-  `<div class="value"><div class="digits"><span style="font-size:${v.length > 5 ? "80%" : "100%"}">${v}</span></div><span>${u}</span></div>`;
+  `<div class="value"><div class="digits"><span class="digit-current" style="font-size:${digitSize(v)}">${v}</span></div><span class="unit">${u}</span></div>`;
+function updateDigits(cell, text) {
+  const current = cell.querySelector(".digit-current");
+  if (current.textContent === text) return;
+  const previous = current.textContent;
+  cell.querySelector(".digit-previous")?.remove();
+  const roll =
+    !reducedMotion() &&
+    previous !== "—" &&
+    text !== "—" &&
+    typeof current.animate === "function";
+  if (roll) {
+    const outgoing = current.cloneNode(true);
+    outgoing.className = "digit-previous";
+    outgoing.setAttribute("aria-hidden", "true");
+    cell.append(outgoing);
+    const number = (v) => Number(v.replace(",", "."));
+    const direction = number(text) >= number(previous) ? 1 : -1;
+    outgoing.animate(
+      [
+        { opacity: 1 },
+        { opacity: 0, transform: `translateY(${-direction * 68}%)` },
+      ],
+      { duration: 190, easing: "ease-out", fill: "forwards" },
+    ).onfinish = () => outgoing.remove();
+    current.getAnimations().forEach((anim) => anim.cancel());
+    current.animate(
+      [
+        { opacity: 0.35, transform: `translateY(${direction * 68}%)` },
+        { opacity: 1, transform: "translateY(0)" },
+      ],
+      { duration: 220, easing: "cubic-bezier(.18,.72,.26,1)" },
+    );
+  }
+  current.textContent = text;
+  current.style.fontSize = digitSize(text);
+}
+const liveMetric = (key) => {
+  const rate = key === "down" || key === "up";
+  const metric = last?.[key] ?? traces[key]?.at(-1);
+  return rate ? num(metric) : String(ms(metric));
+};
 function hero() {
-  const r = last || {},
-    mode = busy === "test" ? active.mode : r.mode || cfg.mode;
-  const metric = (name, key, color, lat = false) =>
-    `<div class="metric"><h3 class="${color}">${name}</h3>${value(lat ? String(ms(r[key] ?? traces[key]?.at(-1))) : num(r[key] ?? traces[key]?.at(-1)), lat ? "мс" : "МБ/с")}${graph(traces[key], color)}</div>`;
-  const delay = metric("◷  Задержка", "ping", "blue", true);
-  return `<div class="hero" style="${brand(who())}"><div class="metrics">${mode === modes[0] ? delay + metric("∿  Джиттер", "jitter", "mint", true) : metric("↓  Загрузка", "down", "mint") + (mode === modes[1] ? delay : metric("↑  Отдача", "up", "blue"))}</div>${mode === modes[0] ? "" : `<div class="delays"><div><small>◷  Задержка</small>${ms(r.ping)} мс</div><div><small>∿  Джиттер</small>${ms(r.jitter)} мс</div></div>`}</div>`;
+  const mode = busy === "test" ? active.mode : last?.mode || cfg.mode;
+  const metric = (name, key, color, symbol) =>
+    `<div class="metric" data-metric="${key}"><h3 class="${color}">${icon(symbol)}${name}</h3>${value(liveMetric(key), key === "down" || key === "up" ? "МБ/с" : "мс")}${graph(traces[key], color)}</div>`;
+  const delay = metric("Задержка", "ping", "blue", "clock");
+  const delayItem = (label, key, symbol) =>
+    `<div><small>${icon(symbol)}${label}</small><b data-delay="${key}">${liveMetric(key)} мс</b></div>`;
+  return `<div class="hero" style="${brand(who())}"><div class="metrics">${mode === modes[0] ? delay + metric("Джиттер", "jitter", "mint", "monitor") : metric("Загрузка", "down", "mint", "down") + (mode === modes[1] ? delay : metric("Отдача", "up", "blue", "up"))}</div>${mode === modes[0] ? "" : `<div class="delays">${mode === modes[1] ? "<div><small>Быстрый замер</small></div>" : delayItem("Задержка", "ping", "clock")}${delayItem("Джиттер", "jitter", "monitor")}</div>`}</div>`;
 }
+let pendingFrame = 0;
+function queueLiveUpdate() {
+  if (!window.requestAnimationFrame) return updateLiveTest();
+  if (!pendingFrame) {
+    pendingFrame = window.requestAnimationFrame(() => {
+      pendingFrame = 0;
+      if (!hidden && busy === "test" && (kind !== "panel" || page === 0))
+        updateLiveTest();
+    });
+  }
+  return true;
+}
+function updateLiveTest() {
+  const hero = root.querySelector(".hero");
+  if (hero) {
+    for (const metric of hero.querySelectorAll("[data-metric]")) {
+      const key = metric.dataset.metric;
+      updateDigits(metric.querySelector(".digits"), liveMetric(key));
+      const series = traces[key];
+      const graph = metric.querySelector(".spark");
+      const previous = runningFrames.get(graph);
+      if (previous?.series !== series || previous?.count !== series?.length) {
+        runningFrames.set(graph, { series, count: series?.length });
+        updateGraph(graph, series);
+      }
+    }
+    for (const delay of hero.querySelectorAll("[data-delay]"))
+      {
+        const text = liveMetric(delay.dataset.delay) + " мс";
+        if (delay.textContent !== text) delay.textContent = text;
+      }
+    const bar = root.querySelector(".action [role=progressbar]");
+    if (bar) {
+      bar.style.setProperty("--progress", progress);
+      bar.setAttribute("aria-valuenow", Math.round(progress * 100));
+    }
+    const name = root.querySelector(".action .stage");
+    if (name && name.textContent !== stage) name.textContent = stage;
+    return true;
+  }
+  if (kind === "speed") {
+    const name = root.querySelector(".speed-stage");
+    const rate = root.querySelector(".speed-rate");
+    if (name && rate) {
+      name.textContent = stage;
+      rate.textContent = trayStatus();
+      return true;
+    }
+  }
+  return false;
+}
+const runningFrames = new WeakMap();
+const modeIcons = ["clock", "bolt", "test", "bars"];
+const modeDetails = [
+  "5 проб без замера скорости",
+  "Только загрузка · до 24 МБ",
+  "Загрузка и отдача · до 80 МБ",
+  "Длинный тест · до 240 МБ",
+];
+let modeMenu = null;
+function requestMenuRefresh(restore) {
+  // Let a pointer click on a different control finish before replacing the DOM.
+  window.setTimeout(() => {
+    if (modeMenu || busy || hidden || !root.querySelector(".mode-toggle")) return;
+    render();
+    if (restore) root.querySelector(".mode-toggle")?.focus({preventScroll:true});
+  }, 180);
+}
+function closeModes(restore = false, refresh = true) {
+  if (!modeMenu) return;
+  const redraw = refresh && modeMenu.dataset.refresh;
+  modeMenu.remove();
+  modeMenu = null;
+  if (redraw) requestMenuRefresh(restore);
+  const trigger = root.querySelector(".mode-toggle");
+  trigger?.setAttribute("aria-expanded", "false");
+  if (restore) trigger?.focus({ preventScroll: true });
+}
+function positionModes() {
+  const trigger = root.querySelector(".mode-toggle");
+  if (!modeMenu || !trigger) return;
+  const rect = trigger.getBoundingClientRect();
+  const margin = 10, gap = 7;
+  const below = window.innerHeight - rect.bottom - gap - margin;
+  const above = rect.top - gap - margin;
+  modeMenu.classList.remove("compact");
+  if (Math.max(above, below) < modeMenu.scrollHeight + 2)
+    modeMenu.classList.add("compact");
+  const up = below < modeMenu.scrollHeight + 2 && above > below;
+  const space = Math.max(0, up ? above : below);
+  const overlay = space < modeMenu.scrollHeight + 2;
+  const menu = modeMenu;
+  menu.classList.toggle("upward", up);
+  menu.style.maxHeight = (overlay ? window.innerHeight - 2 * margin : space) + "px";
+  menu.style.left = Math.max(margin, Math.min(window.innerWidth - margin, rect.right) - menu.offsetWidth) + "px";
+  menu.style.top = (overlay ? (window.innerHeight - menu.offsetHeight) / 2 :
+    up ? rect.top - gap - menu.offsetHeight : rect.bottom + gap) + "px";
+}
+function toggleModes() {
+  if (modeMenu) return closeModes(true);
+  const trigger = root.querySelector(".mode-toggle");
+  if (!trigger || busy || hidden) return;
+  const menu = document.createElement("div");
+  menu.className = "mode-list";
+  menu.id = "measurement-modes";
+  menu.setAttribute("role", "menu");
+  menu.setAttribute("aria-label", "Режим замера");
+  menu.innerHTML = modes.map((mode, i) =>
+    `<button type="button" role="menuitemradio" aria-checked="${cfg.mode === mode}" tabindex="-1" data-mode="${i}"><span class="mode-symbol">${icon(modeIcons[i])}</span><span class="grow"><b>${mode}</b><small>${modeDetails[i]}</small></span>${cfg.mode === mode ? icon("check") : ""}</button>`
+  ).join("");
+  const options = [...menu.querySelectorAll("button")];
+  menu.addEventListener("click", (ev) => {
+    const item = ev.target.closest("[data-mode]");
+    if (!item) return;
+    const selected = modes[Number(item.dataset.mode)];
+    closeModes(false, false);
+    if (selected !== cfg.mode) {
+      cfg.mode = selected;
+      save();
+      render();
+    }
+    root.querySelector(".mode-toggle")?.focus({preventScroll:true});
+  });
+  menu.addEventListener("keydown", (ev) => {
+    const index = options.indexOf(document.activeElement);
+    const jump = {
+      ArrowUp: (index + modes.length - 1) % modes.length,
+      ArrowDown: (index + 1) % modes.length,
+      Home: 0, End: modes.length - 1,
+    }[ev.key];
+    if (jump !== undefined) {
+      ev.preventDefault();
+      options[jump].focus();
+    } else if (ev.key === "Tab") {
+      closeModes(true);
+    }
+  });
+  trigger.setAttribute("aria-expanded","true");
+  modeMenu = menu;
+  document.body.append(menu);
+  positionModes();
+  const target = options.find(x => x.getAttribute("aria-checked") === "true") || options[0];
+  target.focus({preventScroll:true});
+  target.scrollIntoView?.({block:"nearest"});
+}
+document.addEventListener("pointerdown", (ev) => {
+  if (modeMenu && !modeMenu.contains(ev.target) && !ev.target.closest(".mode-toggle"))
+    closeModes();
+}, true);
+document.addEventListener("scroll", (ev) => {
+  if (modeMenu && !modeMenu.contains(ev.target)) closeModes();
+}, true);
+window.addEventListener("resize", () => closeModes());
+window.addEventListener("blur", () => closeModes());
+
 function action() {
-  return `<div class="row action">${busy ? `<b>${e(stage)}</b><progress class="grow" max="1" value="${progress}"></progress>${btn("stop", "■  Стоп")}` : btn("test", "▶  Измерить " + (cfg.mode === modes[0] ? "задержку" : "скорость"), "grow") + pick("mode", modes)}</div>`;
+  if (busy) {
+    return `<div class="row action running-action"><b class="stage">${e(stage)}</b><div class="track grow" role="progressbar" aria-label="Ход замера" aria-valuenow="${Math.round(progress * 100)}" style="--progress:${progress}"><span></span></div>${btn("stop", icon("stop") + "Стоп", "stop-button")}</div>`;
+  }
+  return `<div class="row action split-action">${btn("test", icon("play") + (cfg.mode === modes[0] ? "Измерить задержку" : "Измерить скорость"), "grow measure-button")}<button type="button" class="mode-toggle" aria-label="Режим замера, ${e(cfg.mode)}" aria-haspopup="menu" aria-expanded="false" data-act="modes"><span>${e(cfg.mode)}</span>${icon("chevron")}</button></div>`;
 }
-function line(r, compact = false) {
-  return `<div class="history" style="${brand(r.client)}" title="${e([r.mode, r.source, r.trigger, r.rotated ? "Смена IP" : "", new Date(r.date).toLocaleString("ru")].filter(Boolean).join(" · "))}">${badge(tagged(r))}<div class="grow clip"><b>${eligible(r) ? "" : "⚠ "}${r.trigger === "Расписание" ? "◷ " : ""}${e(r.label || place(r.country))}</b>${compact ? "" : `<br><small>${e(tagged(r))} · ${e(r.node)} · ${time(r.date)}</small>`}</div><div class="right"><strong>${r.down == null && r.up == null ? "" : `<span class="mint">↓</span> ${num(r.down)}  <span class="blue">↑</span> ${num(r.up)} <small>МБ/с</small>`}</strong>${compact && r.down != null ? "" : `<div class="sub">${ms(r.ping)} мс  ·  джиттер ${ms(r.jitter)} мс</div>`}</div></div>`;
+function measurementSources(r) {
+  const phases = [
+    ["Задержка", r.latencySource],
+    ["Загрузка", r.downloadSource],
+    ["Отдача", r.uploadSource],
+  ].filter(([, name]) => name);
+  if (phases.every(([, name]) => name === r.source)) return r.source;
+  return phases.map(([phase, name]) => phase + " · " + name).join(", ");
+}
+function line(r, compact = false, explain = false) {
+  const reason =
+    r.note ||
+    (!r.verified
+      ? "Маршрут не подтверждён"
+      : !r.complete
+        ? "Замер неполный"
+        : "");
+  const details = [
+    r.mode,
+    measurementSources(r),
+    r.trigger,
+    r.rotated ? "Смена IP" : "",
+    reason,
+    new Date(r.date).toLocaleString("ru"),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const speeds =
+    r.down == null && r.up == null
+      ? ""
+      : `<span class="mint">↓</span> ${num(r.down)}  <span class="blue">↑</span> ${num(r.up)} <small>МБ/с</small>`;
+  return `<div class="history" style="${brand(r.client)}" title="${e(details)}">${badge(r.client)}<div class="grow clip"><b>${eligible(r) ? "" : "⚠ "}${r.trigger === "Расписание" ? "◷ " : ""}${e(r.label || place(r.country))}</b>${compact ? "" : `<br><small>${e([tagged(r), r.node, time(r.date)].filter(Boolean).join(" · "))}</small>`}${explain && reason ? `<small class="history-reason">${e(reason)}</small>` : ""}</div><div class="right"><strong>${speeds}</strong>${compact && r.down != null ? "" : `<div class="sub">${ms(r.ping)} мс  ·  джиттер ${ms(r.jitter)} мс</div>`}</div></div>`;
 }
 const recent = () =>
   `<div class="list">${
@@ -244,8 +569,15 @@ const recent = () =>
       .map((r) => line(r, kind === "widget"))
       .join("") || "<small>Здесь появятся результаты замеров.</small>"
   }</div>`;
+function measurementNotice() {
+  if (notice && last?.preview)
+    return '<small class="notice estimate" role="status">' + icon("info") + '<span>' + e(notice) + "</span></small>";
+  return notice
+    ? '<small class="warn notice">' + icon("warn") + e(notice) + "</small>"
+    : "";
+}
 function home() {
-  const top = `<div class="row">${badge(who())}${btn("edit", `<div style="text-align:left"><h2>${e(who())} ﹀</h2><small>${route ? e([place(route.country), route.node, label].filter(Boolean).join(" · ")) : "Определение сети…"}</small></div>`, "plain grow clip", !!busy)}${btn("ip", showIP ? "Скрыть IP" : "◉  Показать IP", "pill", !route?.ip)}${btn("refresh", "↻", "icon", !!busy)}</div>`;
+  const top = `<div class="row connection">${badge(who())}${btn("edit", `<div style="text-align:left"><h2>${e(who())}${icon("chevron")}</h2><small>${route ? e([place(route.country), route.node, label].filter(Boolean).join(" · ")) : "Определение сети…"}</small></div>`, "plain grow clip", !!busy)}${btn("ip", icon(showIP ? "eyeOff" : "eye") + (showIP ? "Скрыть IP" : "Показать IP"), "pill", !route?.ip)}${iconButton("refresh", "refresh", "Обновить подключение", !!busy)}</div>`;
   return (
     top +
     (route?.zapret
@@ -261,7 +593,7 @@ function home() {
     (cfg.mode === modes[3] && !busy
       ? "<small>Загрузка 18 с · отдача 12 с · до 240 МБ</small>"
       : "") +
-    (notice ? `<small class="warn">${e(notice)}</small>` : "") +
+    measurementNotice() +
     toggle(
       "auto",
       `<b>При смене ${cfg.auto && !cfg.home ? "VPN" : "сети"}</b><small>${cfg.changeMode} · до ${[0, 24, 80, 240][modes.indexOf(cfg.changeMode)]} МБ</small>`,
@@ -308,14 +640,14 @@ function historyPage() {
         rank
           .map(
             (r, i) =>
-              `<div class="row"><b>${i + 1}</b>${badge(tagged(r))}<div class="grow clip">${e(tagged(r))} · ${e(r.label || place(r.country))}<br><small>${time(r.date)} · ${ms(r.ping)} мс · джиттер ${ms(r.jitter)} мс</small></div>${num(r.down)} МБ/с<b class="mint">${score(r)}</b></div>`,
+              `<div class="row"><b>${i + 1}</b>${badge(r.client)}<div class="grow clip">${e(tagged(r))} · ${e(r.label || place(r.country))}<br><small>${time(r.date)} · ${ms(r.ping)} мс · джиттер ${ms(r.jitter)} мс</small></div>${num(r.down)} МБ/с<b class="mint">${score(r)}</b></div>`,
           )
           .join("") +
         "<small>Последний проверенный замер каждой локации за сутки</small>",
     ) +
     row(
       "<h2>Все замеры · " + rows.length + "</h2>",
-      `<div class="row">${btn("csv", "↑ CSV", "link")}${pick("filter", ["Все сети", "Только VPN", "Без VPN", "Zapret"], filter)}${btn("clear", "⌫", "icon", !!busy)}</div>`,
+      `<div class="row">${btn("csv", icon("export") + "CSV", "link export-csv")}${pick("filter", ["Все сети", "Только VPN", "Без VPN", "Zapret"], filter)}${btn("clear", "⌫", "icon", !!busy)}</div>`,
     ) +
     (confirmClear
       ? row(
@@ -323,7 +655,7 @@ function historyPage() {
           btn("delete", "Удалить") + btn("clear", "Отмена"),
         )
       : "") +
-    `<div class="list">${rows.map((r) => line(r)).join("")}</div>`
+    `<div class="list">${rows.map((r) => line(r, false, true)).join("")}</div>`
   );
 }
 function monitor() {
@@ -443,13 +775,24 @@ function settings() {
       "Ресурсы и диагностика",
       toggle("fallback", "Резервные серверы LibreSpeed") +
         toggle("energy", "Энергосбережение от аккумулятора") +
-        `<small>Сегодня ↓ ${num(rx / 1e6)}  ↑ ${num(tx / 1e6)} МБ · данные HTTP без заголовков</small><details><summary>Журнал без IP · ${issues.length}</summary>${issues.map((v) => "<p>" + e(v) + "</p>").join("")}${btn("logClear", "Очистить журнал", "link")}</details>`,
+        `<small>Сегодня ↓ ${num(rx / 1e6)}  ↑ ${num(tx / 1e6)} МБ · получено и запланировано к отправке без заголовков</small><details><summary>Журнал без IP · ${issues.length}</summary>${issues.map((v) => "<p>" + e(v) + "</p>").join("")}${btn("logClear", "Очистить журнал", "link")}</details>`,
     ) +
     section(
       "Сравнение без VPN",
       `<input id="network" value="${e(cfg.network)}" maxlength="60" placeholder="Метка домашней сети"><small>Одинаковая метка для прямого подключения и VPN</small>`,
     ) +
-    btn("exit", "Завершить VPN Meter")
+    (diagnostics
+      ? section(
+          "Диагностика Windows",
+          "<small>Журнал хранится на этом ПК. В него входят события окна и замеров, размер окна и причины ошибок.</small>" +
+            btn(
+              "diagnostics",
+              icon("export") + "Сохранить диагностический журнал",
+              "export-log",
+            ),
+        )
+      : "") +
+    btn("exit", "Завершить VPN Meter", "quit")
   );
 }
 
@@ -462,6 +805,7 @@ function trayStatus() {
   if (down != null) return (busy ? "↓ " : "") + num(down) + " МБ/с";
   return stage || notice || (r.ping != null ? ms(r.ping) + " мс" : "VPN Meter");
 }
+let previousTip = "";
 function tip() {
   const t = last?.ping != null ? ms(last.ping) + " мс" : "",
     p = route ? place(route.country) : "";
@@ -472,39 +816,79 @@ function tip() {
     "Страна и задержка": p + " " + t,
     Оценка: eligible(last) ? score(last) + "/100" : "",
   };
-  send("tip", {
-    value:
-      "VPN Meter · " +
-      (busy || kind === "speed"
-        ? trayStatus()
-        : labels[cfg.tray] || "Правый клик запускает замер"),
-  });
+  const text = "VPN Meter · " +
+    (busy || kind === "speed"
+      ? trayStatus()
+      : labels[cfg.tray] || "Правый клик запускает замер");
+  if (text === previousTip) return;
+  previousTip = text;
+  send("tip", { value: text });
 }
+// The borderless WebView can receive pointer events at an edge before Win32.
+const resizeHandles = ["n", "s", "e", "w", "nw", "ne", "sw", "se"]
+  .map(
+    (side) =>
+      `<div class="resize-zone resize-${side}" data-resize="${side}" aria-hidden="true"></div>`,
+  )
+  .join("");
 let lastView = "";
+let hidden = false;
 function render() {
+  closeModes(false, false);
+  if (hidden) return;
   const scroll = root.querySelector("main")?.scrollTop || 0;
   root.className = kind;
   if (kind === "speed") {
-    root.innerHTML = `<div class="between"><div class="grow"><small>${e(busy ? stage : "Загрузка · " + who())}</small><h1 class="clip ${busy ? "running" : ""}">${e(trayStatus())}</h1></div>${btn("panel", "↗", "icon")}${btn(busy ? "stop" : "hide", busy ? "■" : "×", "icon")}</div>`;
+    const caption = busy ? stage : last?.preview ? "Сменился IP · оценка" : last?.down != null ? "Загрузка · " + who()
+      : last?.ping != null ? "Задержка · " + who() : "Замер · " + who();
+    const status = !busy && last?.down == null
+      ? last?.ping != null ? ms(last.ping) + " мс" : notice ? "Сбой замера" : "Остановлено"
+      : trayStatus();
+    root.innerHTML = `<div class="between">${badge(who())}<div class="grow"><small class="speed-stage">${e(caption)}</small><h1 class="clip speed-rate ${busy ? "running" : ""}" title="${e(notice || status)}">${e(status)}</h1></div>${iconButton("panel", "expand", "Открыть полную панель")}${iconButton(busy ? "stop" : "hide", busy ? "stop" : "close", busy ? "Остановить замер" : "Закрыть окно")}</div>`;
     return;
   }
-  const widget = kind === "widget",
-    title = widget
-      ? tagged({ client: who(), zapret: route?.zapret }) +
-        " · " +
-        place(route?.country)
+  const widget = kind === "widget";
+  const title = version.includes("-test.")
+    ? "VPN Meter · Тест"
+    : version.includes("-rc.")
+      ? "VPN Meter · RC"
       : "VPN Meter";
-  const header = `<header><h1 class="grow clip">${e(title)}</h1><small>${last?.date && !busy ? e(last.mode) + " · " + time(last.date) : ""}</small>${btn(widget ? "panel" : "widget", widget ? "↗" : "▣", "icon")}${btn("hide", "×", "icon")}</header>`;
+  const connection = tagged({ client: who(), zapret: route?.zapret });
+  const status = last?.date && !busy ? time(last.date) : "";
+  const heading = widget
+    ? `${badge(who())}<div class="widget-heading grow"><h1 class="clip" title="${e(connection)}">${e(connection)}</h1><small class="clip" title="${e(place(route?.country))}">${e(place(route?.country))}</small></div>`
+    : `<h1 class="grow clip">${title}</h1>`;
+  const stamp = widget ? status : status ? e(last.mode) + " · " + status : "";
+  const header = `<header>${heading}${stamp ? `<small>${stamp}</small>` : ""}${iconButton(widget ? "panel" : "widget", widget ? "expand" : "compact", widget ? "Открыть полную панель" : "Открыть мини-окно")}${iconButton("hide", "close", "Скрыть панель")}</header>`;
   root.innerHTML =
     header +
     (widget
       ? ""
-      : `<nav>${["◴  Замер", "↶  История", "∿  Монитор", "⚙  Настройки"].map((x, i) => btn("page" + i, x, i === page ? "on" : "")).join("")}</nav>`) +
-    `<main><div class="stack">${widget ? hero() + action() + toggle("auto", "Автозамер") + recent() : [home, historyPage, monitor, settings][page]()}</div></main>`;
+      : `<nav>${[
+          ["test", "Замер"],
+          ["history", "История"],
+          ["monitor", "Монитор"],
+          ["settings", "Настройки"],
+        ]
+          .map(([name, title], i) =>
+            btn("page" + i, icon(name) + title, i === page ? "on" : ""),
+          )
+          .join("")}</nav>`) +
+    `<main><div class="stack">${widget ? hero() + action() + measurementNotice() + toggle("auto", "Автозамер") + recent() : [home, historyPage, monitor, settings][page]()}</div></main>` +
+    resizeHandles;
   const main = root.querySelector("main"),
     view = kind + page;
   if (lastView !== view) main.classList.add("enter");
   else main.scrollTop = scroll;
+  if (!widget && lastView.startsWith("panel") && view !== lastView && !reducedMotion()) {
+    const previous = Number(lastView.slice(5));
+    const activeTab = root.querySelector("nav .on");
+    const delta = previous - page;
+    activeTab?.animate?.(
+      [{transform: `translateX(calc(${100 * delta}% + ${2 * delta}px))`}, {transform: "translateX(0)"}],
+      {duration: 210, easing: "cubic-bezier(.22,.76,.28,1)", pseudoElement: "::before"},
+    );
+  }
   lastView = view;
 }
 function save() {
@@ -517,26 +901,38 @@ function log(s) {
       30,
     );
 }
-function change(r) {
+// Kept in memory only. A failed trace must not erase the comparison point
+// or cause an automatic test simply because the same IP becomes visible again.
+let confirmedRoute = null;
+let awaitingStableIP = false;
+function change(r, { keepTraces = false } = {}) {
   if (!r) return false;
+  const rotated =
+    r.client === "BlancVPN" &&
+    r.country &&
+    !["XX", "T1"].includes(r.country) &&
+    !r.warp;
+  const clientChanged =
+    route && (route.client !== r.client || !!r.zapret !== !!route.zapret);
+  const sameLocation = confirmedRoute && !clientChanged &&
+    confirmedRoute.country === r.country && confirmedRoute.warp === r.warp &&
+    confirmedRoute.node === r.node;
+  const changingIP = confirmedRoute && r.ip && confirmedRoute.ip !== r.ip;
+  if (clientChanged || (r.ip && (!sameLocation || !changingIP)))
+    awaitingStableIP = false;
   const switched =
-    route &&
-    (route.client !== r.client ||
-      !!r.zapret !== !!route.zapret ||
-      route.country !== r.country ||
-      r.warp !== route.warp ||
-      (route.ip !== r.ip &&
-        !(
-          r.client === "BlancVPN" &&
-          r.country !== "XX" &&
-          r.country !== "T1" &&
-          !r.warp
-        )));
+    clientChanged ||
+    (confirmedRoute && r.ip &&
+      (confirmedRoute.country !== r.country ||
+        confirmedRoute.warp !== r.warp ||
+        (changingIP && !rotated && !awaitingStableIP)));
+  if (clientChanged) confirmedRoute = null;
+  if (r.ip) confirmedRoute = r;
   if (switched) {
     if (cfg.alerts && isVPN(route.client) && r.client === "Без VPN")
       send("notify", { body: "VPN отключён" });
     last = null;
-    traces = {};
+    if (!keepTraces) traces = {};
     override = "Авто";
     label = "";
     showIP = false;
@@ -544,6 +940,7 @@ function change(r) {
     sites = {};
     samples = [];
   }
+  if (!r.ip) showIP = false;
   route = r;
   return !!switched;
 }
@@ -586,10 +983,12 @@ function start(mode, trigger = "Вручную", retry = false) {
   notice = "";
   stage = "Подключение";
   busy = "test";
+  scheduled = false;
   edit = false;
   active = { mode, trigger, retry };
   send("test", {
     mode,
+    trigger,
     fallback: cfg.fallback,
     vpnOnly:
       trigger === "Расписание" || (trigger === "Смена сети" && !cfg.home),
@@ -606,6 +1005,22 @@ function update() {
   send("update", { install: true });
 }
 let scheduled = false;
+let routeFailures = 0;
+let refreshPending = false;
+let recoveryRetries = 0;
+function hideOldAddress() {
+  showIP = false;
+  if (route?.ip) route = {...route, ip: ""};
+  // A tick doesn't normally redraw the panel. Remove sensitive text even
+  // while an input has focus or a menu is open.
+  root.querySelector(".ip")?.remove();
+  const button = root.querySelector('[data-act="ip"]');
+  if (button) {
+    button.disabled = true;
+    button.innerHTML = icon("eye") + "Показать IP";
+  }
+}
+const routeUnavailable = "Не удалось проверить маршрут. Ручной замер доступен.";
 function clock(v) {
   const d = new Date().toDateString();
   if (d !== day) {
@@ -619,6 +1034,7 @@ function clock(v) {
     battery = v.battery;
     schedule();
   }
+  const restored = !online && v.online;
   if (cfg.alerts && online !== v.online)
     send("notify", {
       body: v.online ? "Связь восстановлена" : "Нет подключения к сети",
@@ -629,16 +1045,27 @@ function clock(v) {
     busy &&
     active.trigger !== "Вручную" &&
     busy === "test" &&
-    cfg.limited &&
-    metered
+    (!online || v.pathChange || (cfg.limited && metered))
   )
     send("stop");
-  if (v.pathChange) refreshAt = now() + cfg.delay * 1000;
+  if (!online || v.pathChange || restored || v.resumed) {
+    // A delayed change or schedule belongs to the old route. Recheck first.
+    when = 0;
+    waitStable = false;
+    scheduled = false;
+    if (showIP || route?.ip) hideOldAddress();
+    refreshPending = true;
+    recoveryRetries = 2;
+    routeFailures = 0;
+    refreshAt = now() + cfg.delay * 1000;
+  }
   if (cfg.updates && !busy && online && !metered && now() >= updateAt) update();
-  if (!busy && online) {
+  if (!busy && online && (!refreshPending || now() >= refreshAt)) {
     if (when && now() >= when) {
       when = 0;
-      start(cfg.changeMode, "Смена сети", waitStable);
+      const retry = waitStable;
+      waitStable = false;
+      start(cfg.changeMode, "Смена сети", retry);
       return;
     }
     if (cfg.periodic && now() >= next) {
@@ -648,19 +1075,26 @@ function clock(v) {
     if (
       scheduled ||
       (now() >= refreshAt &&
-        (cfg.auto ||
+        (refreshPending || recoveryRetries > 0 ||
+          cfg.auto ||
           cfg.alerts ||
           kind === "widget" ||
           cfg.tray !== "Только щит"))
     ) {
-      refreshAt = now() + (battery && cfg.energy ? 90000 : 30000);
+      refreshPending = false;
+      refreshAt =
+        now() +
+        (battery && cfg.energy ? 90000 : routeFailures >= 2 ? 60000 : 30000);
       send("route");
     }
   }
   if (kind === "speed" && !busy && now() >= hideAt) show("hide");
 }
 function show(k) {
-  if (k === "hide") {
+  closeModes();
+  hidden = k === "hide";
+  if (hidden) {
+    showIP = false;
     kind = "panel";
     send("show", { kind: k });
     return;
@@ -670,17 +1104,42 @@ function show(k) {
   render();
 }
 function finish(v) {
+  const wasTest = busy === "test";
   busy = stage = "";
+  if (!wasTest && (v.cancelled || v.diagnosed)) {
+    // Stopping monitoring must leave the latest speed result intact.
+    tip();
+    render();
+    return;
+  }
   progress = 0;
   notice = v.error || "";
   if (v.changed) {
-    change(v.route);
-    if (cfg.auto && !active.retry) {
+    change(v.route, { keepTraces: !!v.preview });
+    last = v.preview ? { ...v.preview, preview: true } : null;
+    if (!v.preview) traces = {};
+    if (v.preview) {
+      // Wait for two equal traces before rearming an IP-only automatic test.
+      awaitingStableIP = true;
+      notice = "Сменился IP-адрес. Страна и узел прежние. Показана оценка без записи в историю и рейтинг.";
+      waitStable = false;
+    } else if (cfg.auto && !active.retry && (cfg.home || isVPN(route?.client))) {
       waitStable = true;
+      notice = "Маршрут изменился. Повторю замер.";
       when = now() + cfg.delay * 1000;
-    } else notice = "Маршрут изменился. Замер остановлен.";
+    } else {
+      waitStable = false;
+      notice = "Маршрут изменился. Замер остановлен.";
+    }
   } else if (v.reading) {
-    change(v.route);
+    // A successful final trace can supply the first known IP for this test.
+    // Keep samples and the warning that belongs to the accepted result.
+    change(v.route, { keepTraces: true });
+    if (v.reading.verified) {
+      routeFailures = 0;
+      awaitingStableIP = false;
+    }
+    notice = v.error || "";
     const d = (traces.down || []).slice(1),
       mean = d.reduce((a, b) => a + b, 0) / d.length;
     const consistency =
@@ -710,7 +1169,9 @@ function finish(v) {
     );
     if (
       cfg.alerts &&
+      eligible(last) &&
       prev?.down &&
+      prev.source === last.source &&
       last.down != null &&
       last.down < prev.down * 0.6
     )
@@ -718,14 +1179,17 @@ function finish(v) {
     else if (cfg.notify && last.trigger !== "Вручную")
       send("notify", { body: last.client + " · " + trayStatus() });
     historyRows = [last, ...historyRows].slice(0, 100);
-    if (last.source !== "Cloudflare") notice += " · " + last.source;
+    const sources = measurementSources(last);
+    if (sources && sources !== "Cloudflare")
+      notice = [notice, sources === last.source ? "Резерв · " + sources : "Разные узлы · подробнее в истории"]
+        .filter(Boolean).join(" · ");
     waitStable = false;
   } else if (!v.diagnosed) {
     last = null;
     traces = {};
     if (v.route) change(v.route);
   }
-  if (notice) log(notice);
+  if (notice && !last?.preview) log(notice);
   if (kind === "speed") hideAt = now() + 15000;
   save();
   tip();
@@ -746,6 +1210,7 @@ window.receive = (v) => {
       }
       return;
     }
+    hidden = !!v.background;
     const s = v.saved || {};
     cfg = { ...defaults, ...s.cfg };
     historyRows = s.historyRows || [];
@@ -756,11 +1221,20 @@ window.receive = (v) => {
     tx = s.tx || 0;
     version = v.version;
     login = v.login;
+    diagnostics = v.diagnostics === true;
     schedule();
+    recoveryRetries = 2;
     refreshAt = now() + 30000;
     send("route");
     // Let the first system tick report whether the network is metered.
     render();
+    return;
+  }
+  if (v.hidden) {
+    closeModes();
+    hidden = true;
+    showIP = false;
+    kind = "panel";
     return;
   }
   if (v.tick) {
@@ -799,18 +1273,30 @@ window.receive = (v) => {
   if ("login" in v) login = v.login;
   if ("update" in v) updating = v.update;
   if ("routeResult" in v) {
-    if (busy) {
+    if (busy || !online) {
       scheduled = false;
       return;
     }
-    let changed = change(v.routeResult);
-    if (!v.routeResult)
-      notice = "Не удалось проверить IP. Ручной замер доступен.";
-    else if (changed && cfg.auto && !waitStable) {
+    if (v.routeResult) {
+      recoveryRetries = 0;
+      routeFailures = 0;
+      if (notice === routeUnavailable) notice = "";
+    } else {
+      if (showIP || route?.ip) hideOldAddress();
+      routeFailures = Math.min(2, routeFailures + 1);
+      if (recoveryRetries > 0) {
+        recoveryRetries--;
+        refreshAt = now() + (battery && cfg.energy ? 90000 : 30000);
+      }
+      // A background probe must not overwrite the explanation for a saved result.
+      if (!notice) notice = routeUnavailable;
+    }
+    const changed = change(v.routeResult);
+    if (changed && cfg.auto && !waitStable) {
       when = now() + cfg.delay * 1000;
-    } else if (!changed) {
+    } else if (v.routeResult && !when) {
       waitStable = false;
-      if (scheduled && v.routeResult) start(cfg.periodicMode, "Расписание");
+      if (scheduled) start(cfg.periodicMode, "Расписание");
     }
     scheduled = false;
   }
@@ -819,7 +1305,7 @@ window.receive = (v) => {
   if ("stability" in v) samples.push(v.stability);
   if (v.stage) {
     stage = v.stage;
-    progress = v.progress;
+    if (Number.isFinite(v.progress)) progress = Math.max(progress, v.progress);
   }
   if ("sample" in v) {
     const k = { Задержка: "ping", Загрузка: "down", Отдача: "up" }[stage];
@@ -830,12 +1316,29 @@ window.receive = (v) => {
         .slice(1)
         .map((x, i) => Math.abs(x - traces.ping[i]));
   }
+  if (v.clearLatency) {
+    delete traces.ping;
+    delete traces.jitter;
+  }
   for (const k of ["ping", "jitter", "up", "down"])
     if (k in v) {
       last = last || {};
       last[k] = v[k];
     }
   tip();
+  if (hidden) return;
+  if (modeMenu) { modeMenu.dataset.refresh = "true"; return; }
+  if (
+    busy === "test" &&
+    !v.runningRoute &&
+    ("sample" in v ||
+      "stage" in v ||
+      "ping" in v ||
+      "down" in v ||
+      "up" in v) &&
+    ((kind === "panel" && page !== 0) || queueLiveUpdate())
+  )
+    return;
   if (
     !document.activeElement?.matches(
       "input[type=text],input:not([type]),select",
@@ -883,7 +1386,7 @@ function csv() {
           r.ping,
           r.jitter,
           r.trigger,
-          r.source,
+          measurementSources(r),
           r.zapret ? "Да" : "Нет",
           eligible(r) ? "Да" : "Нет",
         ]),
@@ -893,6 +1396,13 @@ function csv() {
   });
 }
 root.addEventListener("mousedown", (ev) => {
+  if (ev.button !== 0) return;
+  const edge = ev.target.closest("[data-resize]")?.dataset.resize;
+  if (edge && kind !== "speed") {
+    ev.preventDefault();
+    send("resize", { edge });
+    return;
+  }
   if (ev.target.closest("header") && !ev.target.closest("button")) send("drag");
 });
 root.addEventListener("input", (ev) => {
@@ -935,12 +1445,14 @@ root.addEventListener("change", (ev) => {
 root.addEventListener("click", (ev) => {
   const id = ev.target.closest("[data-act]")?.dataset.act;
   if (!id) return;
+  if (id === "modes") return toggleModes();
   if (id.startsWith("page")) {
     page = Number(id.slice(-1));
+    if (diagnostics) send("tab", { index: page });
     root.querySelector("main").scrollTop = 0;
     edit = showIP = confirmClear = false;
   }
-  if (id === "exit" || id === "stop") {
+  if (id === "exit" || id === "stop" || id === "diagnostics") {
     send(id);
     return;
   }
@@ -957,7 +1469,7 @@ root.addEventListener("click", (ev) => {
   }
   if (id === "refresh") send("route");
   if (id === "clear") confirmClear = !confirmClear;
-  if (id === "delete" && confirmClear) {
+  if (id === "delete" && confirmClear && !busy) {
     historyRows = [];
     last = null;
     traces = {};
@@ -1004,6 +1516,17 @@ root.addEventListener("click", (ev) => {
   render();
 });
 document.addEventListener("keydown", (ev) => {
-  if (ev.key === "Escape") show("hide");
+  if (ev.key === "Escape") {
+    if (modeMenu) closeModes(true);
+    else show("hide");
+  } else if (ev.target.closest?.(".mode-toggle") &&
+             (ev.key === "ArrowUp" || ev.key === "ArrowDown")) {
+    ev.preventDefault();
+    if (!modeMenu) toggleModes();
+  }
 });
+window.addEventListener("error", () => send("ui-error", { promise: false }));
+window.addEventListener("unhandledrejection", () =>
+  send("ui-error", { promise: true }),
+);
 send("ready");

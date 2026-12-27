@@ -1,8 +1,11 @@
 [package]
 name = "vpn-meter"
-version = "2.2.0"
+version = "2.2.1"
 edition = "2024"
 publish = false
+
+[features]
+diagnostics = []
 
 [dependencies]
 serde = {version = "1", features=["derive"]}
@@ -15,6 +18,7 @@ sha2 = "0.10"
 semver = "1"
 tempfile = "3"
 url = "2"
+tokio = {version="1",features=["rt-multi-thread","time"]}
 
 [target.'cfg(windows)'.dependencies]
 tao = "0.34"
@@ -24,7 +28,7 @@ winreg = "0.55"
 self-replace = "1"
 rfd = {version="0.15",default-features=false}
 windows = {version="0.61",features=["Networking_Connectivity","Data_Xml_Dom","UI_Notifications"]}
-windows-sys = {version="0.61",features=["Win32_Security","Win32_Foundation","Win32_UI_WindowsAndMessaging","Win32_UI_Input_KeyboardAndMouse","Win32_System_Threading","Win32_System_Power","Win32_NetworkManagement_IpHelper","Win32_Networking_WinSock","Win32_NetworkManagement_Ndis","Win32_System_Diagnostics_ToolHelp","Win32_Graphics_Gdi"]}
+windows-sys = {version="0.61",features=["Win32_Security","Win32_Foundation","Win32_UI_WindowsAndMessaging","Win32_UI_Input_KeyboardAndMouse","Win32_System_Threading","Win32_System_Power","Win32_NetworkManagement_IpHelper","Win32_Networking_WinSock","Win32_NetworkManagement_Ndis","Win32_System_Diagnostics_ToolHelp","Win32_Graphics_Dwm","Win32_Graphics_Gdi"]}
 [build-dependencies]
 winresource = "0.1"
 
