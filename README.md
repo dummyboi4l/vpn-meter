@@ -1,35 +1,42 @@
 <div align="center">
-  <img src="docs/cover.svg" alt="VPN Meter — скорость и стабильность подключения" width="100%">
-  <p><strong>Windows x64 · macOS 26+ · Мегабайты в секунду · Русский интерфейс</strong></p>
-  <p>Один клик по щиту открывает панель. Правый клик запускает замер.</p>
-  <a href="https://github.com/dummyboi4l/vpn-meter/releases/latest/download/VPN-Meter-Windows-x64.exe"><img src="docs/windows.svg" width="48%" alt="Скачать VPN Meter для Windows x64"></a>
-  <a href="https://github.com/dummyboi4l/vpn-meter/releases/latest/download/VPN-Meter-macOS-arm64.dmg"><img src="docs/macos.svg" width="48%" alt="Скачать VPN Meter для macOS на Apple Silicon"></a>
-  <p><a href="https://github.com/dummyboi4l/vpn-meter/releases/latest"><strong>Последний релиз</strong></a>　·　<a href="docs/Guide.md">Руководство</a>　·　<a href="https://github.com/dummyboi4l/vpn-meter/issues/new">Сообщить об ошибке</a></p>
+  <img src="docs/cover.svg" alt="VPN Meter" width="100%">
+  <p><strong>Сравните серверы VPN и домашнюю сеть</strong><br>
+  Скорость в МБ/с, задержка и джиттер в трее Windows и строке меню macOS.</p>
+  <p>
+    <a href="https://github.com/dummyboi4l/vpn-meter/releases/latest/download/VPN-Meter-Windows-x64.exe"><img src="docs/windows.svg" width="312" alt="Скачать для Windows 10 или 11 x64 · EXE"></a>
+    <a href="https://github.com/dummyboi4l/vpn-meter/releases/latest/download/VPN-Meter-macOS-arm64.dmg"><img src="docs/macos.svg" width="312" alt="Скачать для macOS 26+ на Apple Silicon · DMG"></a>
+  </p>
+  <p><a href="#установка-и-управление">Установка</a>　·　<a href="docs/Guide.md">Руководство</a>　·　<a href="https://github.com/dummyboi4l/vpn-meter/releases/latest">Что нового</a>　·　<a href="https://github.com/dummyboi4l/vpn-meter/issues/new">Сообщить об ошибке</a></p>
 </div>
 
-## Как выбрать локацию за пару минут
-
-Допустим, видео через один сервер загружается быстрее, а на другом реже прерываются звонки. **VPN Meter** помогает сравнить их по нужным показателям прямо из трея Windows или строки меню Mac. Переключать серверы можно в привычном VPN-клиенте.
-
-1. **Выберите первую локацию** и запустите «Полный» замер. В панели появятся графики загрузки и отдачи, задержка и джиттер.
-2. **Смените локацию.** Если включён автозамер при смене сети, дождитесь результата. Иначе щёлкните по щиту правой кнопкой.
-3. **Откройте «Историю»** и выберите профиль. Для игр важнее низкая задержка, для звонков — ровный отклик и отдача, для больших файлов — скорость загрузки.
-
 <p align="center">
-  <img src="docs/Preview.png" width="46%" alt="Панель замера в тёмной теме с графиками загрузки и отдачи">
-  <img src="docs/History.png" width="46%" alt="Рейтинг локаций и история в светлой теме">
-  <br><sub>Панель и история в macOS · демонстрационные результаты</sub>
+  <a href="docs/Windows-Panel.png"><img src="docs/Windows-Panel.png" width="31%" alt="Windows · Замер в Happ с графиками загрузки и отдачи"></a>
+  <a href="docs/History.png"><img src="docs/History.png" width="31%" alt="macOS · Рейтинг VPN и история в светлой теме"></a>
+  <a href="docs/Monitor.png"><img src="docs/Monitor.png" width="31%" alt="macOS · Мониторинг стабильности и доступности сервисов"></a>
+  <br><sub>Замер в Windows · История и мониторинг в macOS · Данные для примера. Нажмите на снимок, чтобы увеличить.</sub>
 </p>
+
+## Какой сервер выбрать?
+
+1. **Измерьте скорость без VPN.** Откройте панель левым кликом по щиту, выберите «Полный» и нажмите «Измерить скорость». Этот результат пригодится для сравнения.
+2. **Проверьте две локации** в том же режиме. Смените сервер в VPN-клиенте и щёлкните по щиту правой кнопкой. Если включён автозамер, просто дождитесь результата.
+3. **Откройте «Историю»** и выберите профиль. В «Играх» важнее низкая задержка, в «Звонках» — ровный отклик и отдача, в «Загрузке» — скорость скачивания. Для общей оценки выберите «Баланс».
+
+В рейтинге виден последний подтверждённый замер каждой локации за сутки. Для точного сравнения выбирайте результаты с одного измерительного узла.
 
 <details>
-<summary><strong>Windows x64 · Основная панель и компактный виджет</strong></summary>
+<summary><strong>Мини-окно Windows и обе темы macOS</strong></summary>
 
 <p align="center">
-  <img src="docs/Windows-2.2.1.png" width="100%" alt="VPN Meter 2.2.1 на Windows. Одни и те же результаты в виджете и полной панели">
-  <br><sub>Пример интерфейса Windows с демонстрационными данными</sub>
+  <a href="docs/Windows-Mini.png"><img src="docs/Windows-Mini.png" width="350" alt="Компактное окно Windows с последними замерами"></a>
 </p>
 
-Потяните за любой край или угол окна. Панель и виджет запоминают размеры отдельно. Нажмите на название режима справа от кнопки замера, чтобы увидеть, что измеряет каждый режим и сколько трафика он может израсходовать.
+В Windows кнопка рядом с крестиком переключает панель и мини-окно. Потяните за край или угол окна, чтобы изменить размер. VPN Meter запомнит размеры обоих окон отдельно.
+
+<p align="center">
+  <a href="docs/Preview.png"><img src="docs/Preview.png" width="42%" alt="Замер в macOS в тёмной теме"></a>
+  <a href="docs/Preview-Light.png"><img src="docs/Preview-Light.png" width="42%" alt="Замер в macOS в светлой теме"></a>
+</p>
 
 </details>
 
@@ -75,10 +82,9 @@
 | **Резервные узлы** | При недоступности Cloudflare приложение может использовать LibreSpeed во Франкфурте или Амстердаме. Сравнивайте результаты с одного узла. |
 
 <details>
-<summary><strong>Посмотреть «Монитор» и «Настройки»</strong></summary>
+<summary><strong>Посмотреть настройки расписания и автозамера</strong></summary>
 <p align="center">
-  <img src="docs/Monitor.png" width="46%" alt="Проверка сервисов и стабильности">
-  <img src="docs/Settings.png" width="46%" alt="Расписание и настройки автозамера">
+  <a href="docs/Settings.png"><img src="docs/Settings.png" width="340" alt="Расписание и настройки автозамера в macOS"></a>
 </p>
 </details>
 

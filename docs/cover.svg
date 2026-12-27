@@ -1,43 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="342" viewBox="0 0 1200 342" role="img" aria-labelledby="title desc">
-  <title id="title">VPN Meter</title>
-  <desc id="desc">Сравнение скорости и стабильности VPN. Два графика показывают пример замера.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="148" viewBox="0 0 1120 148" role="img" aria-labelledby="name desc">
+  <title id="name">VPN Meter</title>
+  <desc id="desc">Графики загрузки и отдачи на тёмном фоне</desc>
   <defs>
-    <linearGradient id="bg" x2="1" y2=".5"><stop stop-color="#0b1524"/><stop offset="1" stop-color="#14213f"/></linearGradient>
+    <linearGradient id="bg" x2="1" y2=".5"><stop stop-color="#0d182b"/><stop offset=".6" stop-color="#10253c"/><stop offset="1" stop-color="#142244"/></linearGradient>
     <linearGradient id="brand" x2="1" y2=".7"><stop stop-color="#5ef2c8"/><stop offset="1" stop-color="#69a8ff"/></linearGradient>
-    <linearGradient id="edge"><stop stop-color="#51e4c8"/><stop offset="1" stop-color="#4e78ee"/></linearGradient>
-    <linearGradient id="green" x2="0" y2="1"><stop stop-color="#3ae7bc" stop-opacity=".28"/><stop offset="1" stop-color="#3ae7bc" stop-opacity="0"/></linearGradient>
-    <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#649aff" stop-opacity=".35"/><stop offset="1" stop-color="#649aff" stop-opacity=".02"/></linearGradient>
-    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#a4c5ff" stroke-opacity=".12" fill="none"/></pattern>
-    <clipPath id="frame"><rect width="1200" height="342" rx="30"/></clipPath>
+    <linearGradient id="down" x2="0" y2="1"><stop stop-color="#46ebc2" stop-opacity=".27"/><stop offset="1" stop-color="#46ebc2" stop-opacity="0"/></linearGradient>
+    <linearGradient id="up" x2="0" y2="1"><stop stop-color="#6ba8ff" stop-opacity=".38"/><stop offset="1" stop-color="#6ba8ff" stop-opacity="0"/></linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M0 36V0H36" stroke="#a4c5ff" stroke-opacity=".16" fill="none"/></pattern>
+    <clipPath id="frame"><rect width="1120" height="148" rx="24"/></clipPath>
+    <path id="download" d="M504 114C568 114 559 54 609 58S662 92 712 65S766 51 797 55S852 25 886 38S934 63 976 42S1030 42 1063 30"/>
+    <path id="upload" d="M504 121C559 121 573 83 615 91S667 111 712 97S762 79 799 86S852 96 889 82S948 79 981 85S1031 74 1063 73"/>
   </defs>
-  <g clip-path="url(#frame)" font-family="Arial, Helvetica, sans-serif">
-    <rect width="1200" height="342" fill="url(#bg)"/>
-    <rect x="600" width="600" height="342" fill="url(#grid)"/>
-    <path d="M584 0V342" stroke="#90baf5" stroke-opacity=".12"/>
-    <path d="M57 65Q57 59 63 57L87 49Q91 48 95 49L119 57Q125 59 125 65V87Q125 110 91 126Q57 110 57 87Z" fill="url(#brand)"/>
-    <path d="M76 91V84M91 91V76M106 91V68" stroke="#102039" stroke-width="8" stroke-linecap="round"/>
-    <text x="147" y="111" font-size="68" letter-spacing="-2" font-weight="700" fill="#f4f9ff">VPN Meter</text>
-    <text x="56" y="185" fill="#eff5ff" font-size="30" font-weight="700">Какой VPN быстрее?</text>
-    <text x="56" y="226" fill="#bbcde7" font-size="26">Сравните локации в один клик.</text>
-    <g font-size="19" font-weight="700" letter-spacing="1.4">
-      <text x="56" y="295" fill="#5ee7c5">WINDOWS x64</text>
-      <circle cx="242" cy="288" r="3" fill="#7691bc"/>
-      <text x="271" y="295" fill="#8fc2ff">macOS · APPLE SILICON</text>
+  <g clip-path="url(#frame)">
+    <rect width="1120" height="148" fill="url(#bg)"/>
+    <rect x="504" width="616" height="148" fill="url(#grid)"/>
+    <g transform="translate(-10 -14)">
+      <path d="M57 65Q57 59 63 57L87 49Q91 48 95 49L119 57Q125 59 125 65V87Q125 110 91 126Q57 110 57 87Z" fill="url(#brand)"/>
+      <path d="M76 91V84M91 91V76M106 91V68" stroke="#102039" stroke-width="8" stroke-linecap="round"/>
     </g>
-    <g font-size="21" font-weight="700">
-      <text x="644" y="61" fill="#60eacf">↓ Загрузка</text>
-      <text x="903" y="61" fill="#86bcff">↑ Отдача</text>
-      <text x="644" y="113" font-size="46" fill="#f4f8ff">11,57</text>
-      <text x="776" y="112" fill="#a4b8d2">МБ/с</text>
-      <text x="903" y="113" font-size="46" fill="#f4f8ff">1,50</text>
-      <text x="1010" y="112" fill="#a4b8d2">МБ/с</text>
+    <text x="138" y="95" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="62" letter-spacing="-2" fill="#f5f9ff">VPN Meter</text>
+    <path d="M504 114C568 114 559 54 609 58S662 92 712 65S766 51 797 55S852 25 886 38S934 63 976 42S1030 42 1063 30V148H504Z" fill="url(#down)"/>
+    <path d="M504 121C559 121 573 83 615 91S667 111 712 97S762 79 799 86S852 96 889 82S948 79 981 85S1031 74 1063 73V148H504Z" fill="url(#up)"/>
+    <g fill="none" stroke-linecap="round" stroke-width="4">
+      <use href="#download" stroke="#56e7c5"/>
+      <use href="#upload" stroke="#75b4ff"/>
     </g>
-    <path d="M584 252C621 252 614 156 659 170S698 211 735 192S764 178 793 183S815 161 845 170S880 162 913 161S942 184 980 163S1012 149 1040 156S1077 147 1098 157S1126 152 1143 150V267H584Z" fill="url(#green)"/>
-    <path d="M584 252C621 252 614 156 659 170S698 211 735 192S764 178 793 183S815 161 845 170S880 162 913 161S942 184 980 163S1012 149 1040 156S1077 147 1098 157S1126 152 1143 150" fill="none" stroke="#56e5c2" stroke-width="4"/>
-    <path d="M584 258C629 248 630 207 659 223S708 242 733 236S769 220 803 229S838 246 877 231S912 217 956 228S1030 225 1067 220S1104 233 1143 219V276H584Z" fill="url(#blue)"/>
-    <path d="M584 258C629 248 630 207 659 223S708 242 733 236S769 220 803 229S838 246 877 231S912 217 956 228S1030 225 1067 220S1104 233 1143 219" fill="none" stroke="#79b3ff" stroke-width="4"/>
-    <circle cx="1143" cy="150" r="7" fill="#55e2bf"/><circle cx="1143" cy="219" r="7" fill="#79b3ff"/>
-    <g font-size="21" fill="#c7d8f0"><text x="644" y="302">Задержка <tspan font-weight="700" fill="#ffffff">93 мс</tspan></text><text x="903" y="302">Джиттер <tspan font-weight="700" fill="#ffffff">16 мс</tspan></text></g>
-    <rect y="337" width="1200" height="5" fill="url(#edge)"/>
+    <g fill="#56e7c5"><circle cx="1063" cy="30" r="13" opacity=".18"/><circle cx="1063" cy="30" r="6"/></g>
+    <g fill="#75b4ff"><circle cx="1063" cy="73" r="13" opacity=".18"/><circle cx="1063" cy="73" r="6"/></g>
   </g>
 </svg>
