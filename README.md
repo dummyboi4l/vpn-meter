@@ -39,9 +39,9 @@
 
 | Клиент | Windows | macOS | Особенности |
 | --- | :---: | :---: | --- |
-| **BlancVPN** | ✓ | ✓ | Ротация выходного IP в одной стране не запускает бесконечные тесты. |
-| **AmneziaVPN · AmneziaWG** | ✓ | ✓ | Отдельные названия подключений и цветные карточки в истории. |
-| **Cloudflare WARP** | ✓ | ✓ | Распознаётся по ответу Cloudflare, в том числе при подключении через AmneziaWG. |
+| **[BlancVPN](https://github.com/blancvpn)** | ✓ | ✓ | Ротация выходного IP в одной стране не запускает бесконечные тесты. |
+| **[AmneziaVPN](https://github.com/amnezia-vpn/amnezia-client) · [AmneziaWG](https://github.com/amnezia-vpn/amneziawg-windows-client)** | ✓ | ✓ | Отдельные названия подключений и цветные карточки в истории. |
+| **[Cloudflare WARP](https://one.one.one.one/)** | ✓ | ✓ | Распознаётся по ответу Cloudflare, в том числе при подключении через AmneziaWG. |
 | **[Happ](https://github.com/Happ-proxy/happ-desktop) · [INCY](https://github.com/INCY-DEV/incy-platforms)** | ✓ | ✓ | Учитываются признаки активного туннеля и владелец локального системного прокси. |
 | **[Zapret от Flowseal](https://github.com/Flowseal/zapret-discord-youtube)** | ✓ | — | Отдельная отметка активности winws или winws2 в панели, истории и CSV. |
 | **Без VPN** | ✓ | ✓ | Ручной замер доступен всегда. Автозамер домашней сети по умолчанию выключен. |
